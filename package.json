@@ -3,12 +3,23 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.24.0",
-  "engines": {"node": ">=24"},
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "benchmark": "node scripts/benchmark/collect.ts",
     "testnet": "node scripts/testnet/prove.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "verify": "node scripts/testnet/verify.ts",
+    "setup:testnet": "node scripts/testnet/setup.ts",
+    "deploy:testnet": "node scripts/testnet/deploy.ts"
   },
-  "dependencies": {"@stellar/stellar-sdk": "17.5.0"},
-  "devDependencies": {"@types/node": "^24", "typescript": "^6", "prettier": "^3"}
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^6",
+    "prettier": "^3"
+  }
 }
