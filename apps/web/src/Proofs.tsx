@@ -2,6 +2,8 @@ import { useState } from "react";
 import { decimal } from "@crossflow/protocol";
 import {
   Heading,
+  Copy,
+  userGas,
   Details,
   Json,
   proof,
@@ -18,11 +20,14 @@ import download from "./data/settled-6353051.json?url";
 import committed from "./data/mainnet-2026-12-20T17-33-42-763Z.json?url";
 export function Receipts({ report }: { report: Report }) {
   const [result, show] = useState("");
+  const [latency, setLatency] = useState(0);
   async function verify() {
     report("");
+    const start = performance.now();
     show("Checking");
     try {
       show(await verifyLive());
+      setLatency(Math.round(performance.now() - start));
     } catch (e) {
       show("Unavailable");
       report((e as Error).message);
@@ -30,15 +35,50 @@ export function Receipts({ report }: { report: Report }) {
   }
   return (
     <>
-      <Heading title="Clearing statement" tag="Verified Testnet">
-        <a href={download} download="settled-6353051.json">
-          Download JSON ↓
-        </a>
-      </Heading>
-      <article className="paper">
-        <div className="flex flex-wrap justify-between gap-4">
-          <h3>Ledger {proof.ledger}</h3>
-          <code>{new Date(+receipt.timestamp * 1000).toUTCString()}</code>
+      <section className="verification dark-panel">
+        <div>
+          <div className="eyebrow">
+            Verified Testnet · Ledger {proof.ledger}
+          </div>
+          <h2>
+            {decimal(receipt.usdc_sold)} USDC <span>↔</span>{" "}
+            {decimal(receipt.eurc_sold)} EURC
+          </h2>
+          <code>User gas: {userGas} XLM</code>
+        </div>
+        <div className="verify-tool">
+          <button
+            className="primary"
+            disabled={result === "Checking"}
+            onClick={verify}
+          >
+            {result === "Checking"
+              ? "Checking Testnet…"
+              : "Verify Live on Horizon Testnet"}
+          </button>
+          <div role="status">
+            {result && <Badge>{result}</Badge>}
+            {result.startsWith("Live") && (
+              <span> Confirmed · {latency} ms</span>
+            )}
+          </div>
+        </div>
+        <div className="actions">
+          <a href={download} download="settled-6353051.json">
+            Download JSON ↓
+          </a>
+          <a href={txLink(proof.hash)}>Horizon ↗</a>
+          <a href={"https://stellar.expert/explorer/testnet/tx/" + proof.hash}>
+            StellarExpert ↗
+          </a>
+        </div>
+      </section>
+      <article className="statement">
+        <div className="heading">
+          <h2>Clearing statement</h2>
+          <code className="extra">
+            {new Date(+receipt.timestamp * 1000).toUTCString()}
+          </code>
         </div>
         <dl className="ids">
           {Object.entries({
@@ -51,7 +91,10 @@ export function Receipts({ report }: { report: Report }) {
           }).map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
-              <dd>{v}</dd>
+              <dd>
+                <span>{v}</span>
+                <Copy label={k} value={v} />
+              </dd>
             </div>
           ))}
         </dl>
@@ -60,8 +103,8 @@ export function Receipts({ report }: { report: Report }) {
           <a href={committed} download>
             17:33 Mainnet snapshot ↓
           </a>{" "}
-          shown in Market Evidence. Reflector quoted 1.06502 USDC per EURC. The
-          signed rate was 213 / 200 (1.065).
+          shown in Market. Reflector quoted 1.06502 USDC per EURC. The signed
+          rate was 213 / 200 (1.065).
         </p>
         <div className="overflow-x-auto" tabIndex={0}>
           <table className="min-w-[680px]">
@@ -88,6 +131,8 @@ export function Receipts({ report }: { report: Report }) {
               </tr>
             </tbody>
           </table>
+        </div>
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="min-w-[680px]">
             <thead>
               <tr>
@@ -115,25 +160,6 @@ export function Receipts({ report }: { report: Report }) {
           Both treasury sequences remained unchanged. Relayer fee ·{" "}
           <code>{decimal(proof.fee)} XLM</code>
         </p>
-        <div className="actions">
-          <a href={txLink(proof.hash)}>Horizon Testnet ↗</a>
-          <a href={"https://stellar.expert/explorer/testnet/tx/" + proof.hash}>
-            StellarExpert Testnet ↗
-          </a>
-        </div>
-        <div className="actions">
-          <button
-            className="primary"
-            disabled={result === "Checking"}
-            onClick={verify}
-          >
-            Verify Live on Horizon Testnet
-          </button>
-          {result && <Badge>{result}</Badge>}
-          {result.startsWith("Live") && (
-            <span>Success, ledger and source confirmed.</span>
-          )}
-        </div>
       </article>
       <Details label="Decoded SAC transfer events">
         <Json data={proof.events.slice(0, 2)} />
@@ -160,11 +186,11 @@ export function Security({ embedded = false }: { embedded?: boolean }) {
   return (
     <>
       <Heading title="Confirmed on-chain reverts" tag="Verified Testnet" />
-      <div className="tickets">
+      <div className="reverts">
         {[replay, invalid].map((p) => (
-          <section key={p.hash}>
-            <h3 className="loss">
-              {p.name} #{p.code}
+          <section className="dark-panel" key={p.hash}>
+            <h3>
+              {p.name} <span>#{p.code}</span>
             </h3>
             <p>
               {p.code === 9
@@ -175,7 +201,7 @@ export function Security({ embedded = false }: { embedded?: boolean }) {
             <p>
               Ledger {p.ledger} ·{" "}
               <a href={txLink(p.hash)}>
-                {p.hash.slice(0, 8)}…{p.hash.slice(-6)} ↗
+                Horizon · {p.hash.slice(0, 8)}…{p.hash.slice(-6)} ↗
               </a>
             </p>
             <Details label="Failed transaction & diagnostics">
@@ -213,44 +239,58 @@ export function Security({ embedded = false }: { embedded?: boolean }) {
           </tbody>
         </table>
       </div>
-      <Heading title="Authorization & enforcing simulation" tag="Simulated" />
-      <p>
-        Each V2 signature binds a network, owner, nonce, expiration and
-        invocation tree. The client reconstructs the settle call and the exact
-        SAC debit. The server checks both signatures and enforces authorization
-        in simulation before relay. Simulation cannot guarantee inclusion.
-      </p>
-      <Heading title="Trustline guards" tag="Horizon preflight" />
-      <p>
-        The desk checks the Circle issuer, full authorization, selling
-        liabilities and remaining buy limit. CAP-0073 cannot create a sponsored
-        trustline during settlement. Establish trustlines separately before
-        signing.{" "}
-        <a href={embedded ? "/app#settle" : "#settle"}>Run live checks ↗</a>
-      </p>
-      <Heading title="Why no passive vault?" tag="Oracle policy" />
-      <p>
-        Reflector supplies a read-only comparison. A stale price could leave
-        passive liquidity providers selling at an outdated rate. CrossFlow V1
-        holds no deposits. Both owners sign the rate and the smallest amount
-        they will accept.
-      </p>
-      <Heading title="Contract invariants" tag="Local Rust suite" />
-      <p>
-        13/13 tests passed across all 18 contract error codes. Property tests
-        cover conservation. Pausing, expiry, cancellation, fees, replay
-        protection and minimum outputs are checked independently of the two
-        recorded reverts.
-      </p>
-      <Details label="Error code index">
-        <ol className="list-decimal pl-6">
-          {"Paused InvalidMarket InvalidOwner InvalidRecipient InvalidAmount InvalidWindow NotYetValid Expired AlreadyFilled Cancelled InvalidPrice FeeExceeded MinOutputViolation ArithmeticOverflow InsufficientReplayTTL InvalidConfig AlreadyCancelled InvalidBenchmark"
-            .split(" ")
-            .map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-        </ol>
-      </Details>
+      <div className="policies">
+        <section>
+          <Heading
+            title="Authorization & enforcing simulation"
+            tag="Simulated"
+          />
+          <p>
+            Each V2 signature binds a network, owner, nonce, expiration and
+            invocation tree. The client reconstructs the settle call and the
+            exact SAC debit. The server checks both signatures and enforces
+            authorization in simulation before relay. Simulation cannot
+            guarantee inclusion.
+          </p>
+        </section>
+        <section>
+          <Heading title="Trustline guards" tag="Horizon preflight" />
+          <p>
+            The desk checks the Circle issuer, full authorization, selling
+            liabilities and remaining buy limit. CAP-0073 cannot create a
+            sponsored trustline during settlement. Establish trustlines
+            separately before signing.{" "}
+            <a href={embedded ? "/app#settle" : "#settle"}>Run live checks ↗</a>
+          </p>
+        </section>
+        <section>
+          <Heading title="Why no passive vault?" tag="Oracle policy" />
+          <p>
+            Reflector supplies a read-only comparison. A stale price could leave
+            passive liquidity providers selling at an outdated rate. CrossFlow
+            V1 holds no deposits. Both owners sign the rate and the smallest
+            amount they will accept.
+          </p>
+        </section>
+        <section>
+          <Heading title="Contract invariants" tag="Local Rust suite" />
+          <p>
+            13/13 tests passed across all 18 contract error codes. Property
+            tests cover conservation. Pausing, expiry, cancellation, fees,
+            replay protection and minimum outputs are checked independently of
+            the two recorded reverts.
+          </p>
+          <Details label="Error code index · 18">
+            <ol className="list-decimal pl-6">
+              {"Paused InvalidMarket InvalidOwner InvalidRecipient InvalidAmount InvalidWindow NotYetValid Expired AlreadyFilled Cancelled InvalidPrice FeeExceeded MinOutputViolation ArithmeticOverflow InsufficientReplayTTL InvalidConfig AlreadyCancelled InvalidBenchmark"
+                .split(" ")
+                .map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+            </ol>
+          </Details>
+        </section>
+      </div>
     </>
   );
 }

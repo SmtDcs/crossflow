@@ -9,7 +9,8 @@ import {
 } from "@crossflow/protocol";
 import {
   Badge,
-  Heading,
+  Copy,
+  userGas,
   Json,
   proof,
   receipt,
@@ -18,6 +19,7 @@ import {
   type Report,
 } from "./shared";
 import { api } from "./api";
+import { Billets } from "./ClearingFlowDiagram";
 import trees from "./data/trees.json";
 type Link = { id: string; token: string };
 type Checks = Awaited<ReturnType<typeof preflight>>;
@@ -145,19 +147,39 @@ export default function Settle({
   }
   return (
     <>
-      <Heading
-        title="Two-party settlement"
-        tag={active ? "Simulated" : "Testnet draft"}
-      >
+      <div className="desk-title">
+        <h1>Clearing desk</h1>
+        <Badge>{active ? "Simulated" : "Testnet draft"}</Badge>
         <button disabled={active || !!busy} onClick={() => update(demo)}>
           Use demo addresses
         </button>
-      </Heading>
-      <p>
-        Choose two Circle Testnet balances. Each owner signs the full exchange
-        and a single debit. The demo accounts are available for read-only
-        checks.
-      </p>
+      </div>
+      <section className="terms dark-panel" aria-label="Two-party settlement">
+        <div>
+          <span className="eyebrow">Two-party settlement</span>
+          <h2>
+            EURC <span>↔</span> USDC
+          </h2>
+          <div className="ratio">
+            N/D {price ? price.num + " / " + price.den : "—"}
+          </div>
+        </div>
+        <Billets assets={["EURC", "USDC"]} percent={price ? 100 : 0} compact />
+        <div className="readings">
+          <div>
+            <span>A net</span>
+            {price ? decimal(price.netA) : "—"} EURC
+          </div>
+          <div>
+            <span>B net</span>
+            {price ? decimal(price.netB) : "—"} USDC
+          </div>
+          <div className="window">
+            0 bps protocol fee ·{" "}
+            {match ? "Deadline " + match.terms.deadline : "120 ledgers"}
+          </div>
+        </div>
+      </section>
       <div className="tickets">
         {sides.map((s) => {
           const a = s === "a",
@@ -173,7 +195,13 @@ export default function Settle({
                   {asset.toUpperCase()} → {buy}
                 </code>
               </div>
-              <label htmlFor={s}>Testnet G-address</label>
+              <div className="field-head">
+                <label htmlFor={s}>Testnet G-address</label>
+                <Copy
+                  value={order[s]}
+                  label={"Treasury " + s.toUpperCase() + " address"}
+                />
+              </div>
               <textarea
                 id={s}
                 rows={2}
@@ -184,21 +212,30 @@ export default function Settle({
                   update({ ...order, [s]: e.target.value.trim() })
                 }
               />
-              <label htmlFor={asset}>Sell · {asset.toUpperCase()}</label>
-              <input
-                id={asset}
-                inputMode="decimal"
-                value={order[asset]}
-                disabled={active || !!busy}
-                onChange={(e) => update({ ...order, [asset]: e.target.value })}
-              />
+              <label htmlFor={asset}>
+                Sell amount
+                <span className="sr-only"> in {asset.toUpperCase()}</span>
+              </label>
+              <div className="amount">
+                <input
+                  id={asset}
+                  inputMode="decimal"
+                  value={order[asset]}
+                  disabled={active || !!busy}
+                  onChange={(e) =>
+                    update({ ...order, [asset]: e.target.value })
+                  }
+                />
+                <span>{asset.toUpperCase()}</span>
+              </div>
               <dl>
-                <dt>Net output · {buy}</dt>
-                <dd>{net}</dd>
-                <dt>min_output</dt>
-                <dd>{net}</dd>
+                <dt>Minimum output</dt>
+                <dd>
+                  {net} {buy}
+                </dd>
               </dl>
-              <div className="actions">
+              <div className="actions preflight">
+                <span className="eyebrow">Horizon preflight</span>
                 <button
                   disabled={!!busy}
                   onClick={() => run(s, () => check(s))}
@@ -215,28 +252,44 @@ export default function Settle({
                 )}
               </div>
               {result && (
-                <div className="check">
+                <div className="check enter" role="status">
                   <Badge>Live Horizon</Badge>{" "}
-                  {result.ready ? "Ready" : "Blocked"}
+                  <b className={result.ready ? "gain" : "loss"}>
+                    {result.ready ? "Ready" : "Blocked"}
+                  </b>
                   {result.exists && (
                     <>
-                      <p>
-                        {result.xlm} XLM · {result.sponsored} sponsored reserves
-                      </p>
-                      {(["USDC", "EURC"] as const).map((c) => (
-                        <p key={c}>
-                          {c} ·{" "}
-                          {result.lines[c].authorized
-                            ? "authorized"
-                            : result.lines[c].exists
-                              ? "restricted"
-                              : "missing"}{" "}
-                          ·{" "}
-                          {c === result.sell
-                            ? "sellable " + result.lines[c].available
-                            : "buy capacity " + result.lines[c].remaining}
-                        </p>
-                      ))}
+                      <dl>
+                        <dt>XLM balance</dt>
+                        <dd>{result.xlm}</dd>
+                        <dt>Sponsored reserves</dt>
+                        <dd>{result.sponsored}</dd>
+                      </dl>
+                      {(["USDC", "EURC"] as const).map((c) => {
+                        const line = result.lines[c];
+                        return (
+                          <dl key={c}>
+                            <dt>{c} trustline</dt>
+                            <dd className={line.authorized ? "gain" : "loss"}>
+                              {line.authorized
+                                ? "Authorized"
+                                : line.exists
+                                  ? "Restricted"
+                                  : "Missing"}
+                            </dd>
+                            <dt>
+                              {c === result.sell
+                                ? "Selling capacity"
+                                : "Buying room"}
+                            </dt>
+                            <dd>
+                              {c === result.sell
+                                ? line.available
+                                : line.remaining}
+                            </dd>
+                          </dl>
+                        );
+                      })}
                     </>
                   )}
                   {result.issues.map((x) => (
@@ -250,12 +303,11 @@ export default function Settle({
           );
         })}
       </div>
-      <div className="terms">
-        USDC/EURC · N/D {price ? price.num + " / " + price.den : "—"}{" "}
-        <span>fee_bps = 0</span>
-        <span>Deadline · {match?.terms.deadline ?? "start ledger + 120"}</span>
-      </div>
-      <div className="actions">
+      <div className="actions submit-row">
+        <p>
+          Each owner signs the full exchange and one debit. Demo accounts are
+          read-only.
+        </p>
         <Badge>{status === "Offline" ? "Unavailable" : status}</Badge>
         {!active && (
           <button
@@ -376,28 +428,41 @@ export default function Settle({
 function Walkthrough() {
   const [i, step] = useState(0);
   return (
-    <>
-      <Heading title={`Ledger ${proof.ledger}`} tag="Verified Testnet" />
-      <div className="paper">
-        <div className="choices steps">
-          {[
-            "01  Treasury A",
-            "02  Treasury B",
-            "03  Relayer",
-            "04  XLM proof",
-          ].map((s, j) => (
-            <button key={s} aria-pressed={i === j} onClick={() => step(j)}>
-              {s}
-            </button>
-          ))}
-        </div>
+    <section className="inspector dark-panel">
+      <div className="heading">
+        <h2>Ledger {proof.ledger}</h2>
+        <Badge>Verified Testnet</Badge>
+        <a className="extra" href="#receipts">
+          Clearing statement ↗
+        </a>
+      </div>
+      <div className="choices steps">
+        {[
+          "01  Treasury A",
+          "02  Treasury B",
+          "03  Relayer",
+          "04  XLM proof",
+        ].map((s, j) => (
+          <button key={s} aria-pressed={i === j} onClick={() => step(j)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <div className="inspect-body enter" key={i}>
         {i < 2 ? (
           <>
-            <h3>V2 authorization · {i ? "B" : "A"}</h3>
-            <p>
-              The owner signed settle and one nested transfer. This tree was
-              decoded from the confirmed envelope.
-            </p>
+            <div>
+              <h3>V2 authorization · {i ? "B" : "A"}</h3>
+              <p>
+                The owner signed settle and one nested transfer. This tree was
+                decoded from the confirmed envelope.
+              </p>
+              <code>
+                {trees[i].root.function}
+                <br />
+                └─ {trees[i].root.calls[0].function} · {i ? "EURC" : "USDC"}
+              </code>
+            </div>
             <Json data={trees[i]} />
           </>
         ) : i === 2 ? (
@@ -414,7 +479,7 @@ function Walkthrough() {
           </>
         ) : (
           <>
-            <h3>Zero user gas</h3>
+            <h3>User gas · {userGas} XLM</h3>
             {proof.before.slice(0, 2).map((b, j) => (
               <p key={j}>
                 {j ? "B" : "A"} · {b.balances.XLM} →{" "}
@@ -426,6 +491,6 @@ function Walkthrough() {
           </>
         )}
       </div>
-    </>
+    </section>
   );
 }

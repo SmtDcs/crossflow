@@ -11,7 +11,7 @@ import {
   money,
   type Row,
 } from "./shared";
-import ClearingFlowDiagram from "./ClearingFlowDiagram";
+import ClearingFlowDiagram, { Billets } from "./ClearingFlowDiagram";
 const reference = market.reference;
 const stamp =
   new Date(reference.timestamp * 1000).toISOString().slice(11, 19) + " UTC";
@@ -36,11 +36,10 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
         <>
           <section className="hero">
             <div>
-              <h2>Market evidence</h2>
+              <h2>Mainnet quotes</h2>
               <p>
-                The best quote for 50,000 EURC fell 11.95% below reference.
-                CrossFlow settled 10.65 USDC against 10.00 EURC atomically on
-                Stellar Testnet with 0.0000000 XLM in user gas.
+                Five venues, six tickets. The best quote for 50,000 EURC fell
+                11.95% below the Reflector reference.
               </p>
             </div>
             <div className="stamp">
@@ -129,7 +128,11 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
           </div>
         </div>
         <div className="model-body">
-          <ClearingFlowDiagram row={row} percent={percent} />
+          {embedded ? (
+            <ClearingFlowDiagram row={row} percent={percent} />
+          ) : (
+            <Billets assets={[row.from.slice(0, 4), to]} percent={percent} />
+          )}
           <aside aria-live="polite">
             <label>Counterfactual savings</label>
             <div className={result.savings < 0n ? "loss" : "gain"}>

@@ -4,7 +4,7 @@ import { config } from "@crossflow/protocol";
 import Market from "./Market";
 import Settle from "./Settle";
 import { Receipts, Security } from "./Proofs";
-import { Mark, short } from "./shared";
+import { Copy, Mark, short } from "./shared";
 import { base, api } from "./api";
 
 const tabs = ["Settle", "Receipts", "Market", "Security"];
@@ -16,6 +16,7 @@ export default function Desk() {
     [open, toggle] = useState(false),
     [pending, wait] = useState(false),
     [status, setStatus] = useState("Offline");
+  const [protocol, setProtocol] = useState(30);
   const current = Math.max(0, hashes.indexOf(route.split("/")[0]));
   useEffect(() => {
     const onHash = () => {
@@ -31,6 +32,7 @@ export default function Desk() {
     async function ping() {
       try {
         const info = await api<{
+          protocol: number;
           contract: string;
           passphrase: string;
           relayer: string | null;
@@ -43,6 +45,7 @@ export default function Desk() {
           setStatus("Offline");
           return;
         }
+        setProtocol(info.protocol);
         setStatus(info.relayer ? "Relayer online" : "Read-only");
       } catch {
         setStatus("Offline");
@@ -77,75 +80,111 @@ export default function Desk() {
   return (
     <div className="desk">
       <header>
-        <div className="mast wrap">
-          <a className="logo" href="/">
-            <Mark />
-            CrossFlow
-          </a>
-          <a className="overview" href="/">
-            ← Overview
-          </a>
-          <div className="networks">
-            <span>Mainnet quotes · Read only</span>
-            <span>Testnet · Protocol 30</span>
-          </div>
-          <div className="wallet">
-            <button
-              className="walletbtn"
-              aria-expanded={open}
-              onClick={() => toggle(!open)}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
+        <div className="dark-panel">
+          <div className="mast wrap">
+            <a className="logo" href="/">
+              <Mark />
+              CrossFlow
+            </a>
+            <a className="overview" href="/">
+              ← Overview
+            </a>
+            <div className="networks">
+              <span>Mainnet · Read-only</span>
+              <span>Testnet · Protocol {protocol}</span>
+              <Copy value={config.contract} label="Contract">
+                Contract {config.contract.slice(0, 4)}…
+                {config.contract.slice(-4)}
+              </Copy>
+              <span
+                className="coordinator"
+                data-online={status !== "Offline"}
+                role="status"
               >
-                <path d="M17 8V6H4C1 6 1 3 4 3H15V6M2 4V16H17V13M18 9H12V13H18Z" />
-              </svg>
-              {wallet ? short(wallet) : "Connect wallet"} <span>⌄</span>
-            </button>
-            {open && (
-              <div className="menu">
-                {wallet ? (
-                  <button disabled={pending} onClick={() => connect("")}>
-                    Disconnect
-                  </button>
-                ) : (
-                  Object.entries({
-                    varial: "Freighter / Varial",
-                    klever: "Klever",
-                    scopuly: "Scopuly",
-                  }).map(([k, v]) => (
-                    <button
-                      key={k}
-                      disabled={pending}
-                      onClick={() => connect(k)}
-                    >
-                      {v}
+                Coordinator · {status}
+              </span>
+            </div>
+            <div
+              className="wallet"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  toggle(false);
+                  e.currentTarget.querySelector("button")?.focus();
+                }
+              }}
+            >
+              <button
+                className="walletbtn"
+                aria-busy={pending}
+                aria-expanded={open}
+                onClick={() => toggle(!open)}
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <path d="M17 8V6H4C1 6 1 3 4 3H15V6M2 4V16H17V13M18 9H12V13H18Z" />
+                </svg>
+                {pending
+                  ? "Checking…"
+                  : wallet
+                    ? short(wallet)
+                    : "Connect wallet"}{" "}
+                <span>⌄</span>
+              </button>
+              {open && (
+                <div className="menu">
+                  {wallet ? (
+                    <button disabled={pending} onClick={() => connect("")}>
+                      Disconnect
                     </button>
-                  ))
-                )}
-                <p>
-                  {pending ? "Checking wallet…" : "Stellar Testnet · SEP-43"}
-                </p>
-              </div>
-            )}
+                  ) : (
+                    Object.entries({
+                      varial: "Freighter / Varial",
+                      klever: "Klever",
+                      scopuly: "Scopuly",
+                    }).map(([k, v]) => (
+                      <button
+                        key={k}
+                        disabled={pending}
+                        onClick={() => connect(k)}
+                      >
+                        {v}
+                      </button>
+                    ))
+                  )}
+                  <p>
+                    {pending ? "Checking wallet…" : "Stellar Testnet · SEP-43"}
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-        <nav className="wrap">
-          {tabs.map((t, i) => (
-            <a
-              href={hashes[i]}
-              key={i}
-              aria-current={i === current ? "page" : undefined}
-            >
-              {t}
-            </a>
-          ))}
-          <span className="mode">
+        <nav className="wrap" aria-label="Clearing desk">
+          <div className="routes">
+            {tabs.map((t, i) => (
+              <a
+                href={hashes[i]}
+                key={i}
+                aria-current={i === current ? "page" : undefined}
+              >
+                {t}
+              </a>
+            ))}
+            <i
+              aria-hidden="true"
+              style={{ transform: `translateX(${current * 100}%)` }}
+            />
+          </div>
+          <span className="mode" data-connected={!!wallet}>
             {wallet ? "Wallet connected" : "Judge mode"}
           </span>
         </nav>
@@ -158,11 +197,8 @@ export default function Desk() {
           </div>
         </div>
       )}
-      <main className="wrap">
-        <div className="desk-title">
-          <h1>Clearing desk</h1>
-          <span className="eyebrow">Coordinator · {status}</span>
-        </div>
+      <main className="wrap enter" key={current}>
+        {current !== 0 && <h1 className="sr-only">{tabs[current]}</h1>}
         {
           [
             <Settle
