@@ -24,11 +24,11 @@ Horizon checks Circle trustlines and balances. Stellar RPC simulates the settlem
 
 ### Repository
 
-[PUBLIC_REPO_URL]
+https://github.com/SmtDcs/crossflow
 
 ### Demo
 
-[PUBLIC_DEMO_URL]
+https://crossflow-beryl.vercel.app
 
 ## Stellar Hacks · Full Orbit · DoraHacks BUIDL
 
@@ -67,11 +67,11 @@ Rust, Soroban, Stellar Asset Contracts, Stellar JavaScript SDK, Horizon, Stellar
 
 ### Source code
 
-[PUBLIC_REPO_URL]
+https://github.com/SmtDcs/crossflow
 
 ### Live demo
 
-[PUBLIC_DEMO_URL]
+https://crossflow-beryl.vercel.app
 
 ### Video
 

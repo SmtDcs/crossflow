@@ -1,0 +1,14 @@
+target
+node_modules
+.tools
+.stellar
+.env
+.env.*
+!.env.example
+contracts
+evidence
+test_snapshots
+*.log
+*.key
+*.pem
+*seeds*

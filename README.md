@@ -6,7 +6,7 @@ Two treasuries exchange opposing USDC and EURC flows in a single Stellar transac
 
 **V1 is a two-party, fill-or-kill cross.** Treasury A sold 10.6500000 USDC for Treasury B’s 10.0000000 EURC on Stellar Testnet. Both kept 0.0000000 XLM. The contract transfers the two assets directly or aborts the entire exchange. There are no partial fills, pooled deposits or automatic trades on external venues.
 
-Work began from scratch on 20 December 2026 within the 14–29 December Full Orbit work window. [MIT license](LICENSE) · [Submission guide](docs/SUBMISSION-GUIDE.md)
+Work began from scratch on 20 December 2026 within the 14–29 December Full Orbit work window. [Live demo](https://crossflow-beryl.vercel.app) · [Clearing desk](https://crossflow-beryl.vercel.app/app) · [MIT license](LICENSE) · [Submission guide](docs/SUBMISSION-GUIDE.md)
 
 ## How to run in 2 minutes
 
