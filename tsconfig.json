@@ -3,10 +3,15 @@
     "target": "es2024",
     "module": "nodenext",
     "strict": true,
+    "resolveJsonModule": true,
     "types": ["node"],
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["scripts/**/*.ts"]
+  "include": [
+    "scripts/**/*.ts",
+    "apps/coordinator/test/*.ts",
+    "packages/protocol/test/*.ts"
+  ]
 }

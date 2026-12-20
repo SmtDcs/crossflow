@@ -12,7 +12,11 @@
     "check": "tsc --noEmit",
     "verify": "node scripts/testnet/verify.ts",
     "setup:testnet": "node scripts/testnet/setup.ts",
-    "deploy:testnet": "node scripts/testnet/deploy.ts"
+    "deploy:testnet": "node scripts/testnet/deploy.ts",
+    "dev": "pnpm --parallel --filter './apps/*' run dev",
+    "test": "node --test packages/protocol/test/*.ts apps/coordinator/test/*.ts",
+    "typecheck": "pnpm check && tsc -p packages/protocol --noEmit && tsc -p apps/coordinator --noEmit && tsc -p apps/web",
+    "build": "pnpm -r run build"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"

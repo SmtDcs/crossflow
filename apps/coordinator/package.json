@@ -1,0 +1,16 @@
+{
+  "name": "@crossflow/coordinator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env src/main.ts",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@crossflow/protocol": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0",
+    "fastify": "^5",
+    "@fastify/cors": "^11",
+    "zod": "^4"
+  }
+}
