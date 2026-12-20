@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.tools/
+.stellar/
+*.key
+*.pem
+*seeds*
+node_modules/
+target/
+test_snapshots/
+*.log
+dist/
