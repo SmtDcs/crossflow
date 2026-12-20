@@ -805,19 +805,18 @@ footer.wrap {
   }
 }
 textarea {
-  resize: vertical;
+  resize: none;
   display: block;
   background: var(--stone);
   width: 100%;
   border: var(--rule);
-  padding: 10px;
-  font: 13px/1.5 var(--mono);
-  height: 64px;
+  padding: 7px 9px;
+  font: 13px/1.4 var(--mono);
   word-break: break-all;
 }
 @media (max-width: 420px) {
   textarea {
-    height: 84px;
+    font-size: 12px;
   }
 }
 @media (max-width: 360px) {

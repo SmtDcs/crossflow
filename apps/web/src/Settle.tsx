@@ -290,8 +290,9 @@ export default function Settle({
       )}
       {status === "Offline" && (
         <p>
-          Coordinator offline. Signing and submission are unavailable. Horizon
-          checks and the recorded settlement work independently.
+          Coordinator offline. Run <code>pnpm dev</code> locally for live
+          two-wallet SEP-43 signing and Relayer submission; Horizon preflight
+          checks and the verified settlement below work independently.
         </p>
       )}
       {match && (
@@ -376,7 +377,7 @@ function Walkthrough() {
   const [i, step] = useState(0);
   return (
     <>
-      <Heading title="Ledger 6352782" tag="Verified Testnet" />
+      <Heading title={`Ledger ${proof.ledger}`} tag="Verified Testnet" />
       <div className="paper">
         <div className="choices steps">
           {[

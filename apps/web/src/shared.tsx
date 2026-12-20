@@ -1,6 +1,6 @@
 import { config, decimal } from "@crossflow/protocol";
 import type { ReactNode } from "react";
-import proof from "./data/settled-6352782.json";
+import proof from "./data/settled-6353051.json";
 import market from "./data/mainnet-2026-12-20T17-33-42-763Z.json";
 export { proof, market };
 export const receipt = proof.receipt;

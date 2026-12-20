@@ -4,6 +4,7 @@ import {
   Badge,
   Details,
   Heading,
+  proof,
   market,
   venues,
   fmt,
@@ -37,9 +38,9 @@ export default function Market() {
             The cost of <i>one-way flow.</i>
           </h1>
           <p>
-            The best quote for 50,000 EURC fell 11.95% below reference, while
-            CrossFlow settled two small opposing orders atomically on Stellar
-            Testnet with zero user gas.
+            The best quote for 50,000 EURC fell 11.95% below reference.
+            CrossFlow settled 10.65 USDC against 10.00 EURC atomically on
+            Stellar Testnet with 0.0000000 XLM in user gas.
           </p>
         </div>
         <div className="stamp">
@@ -72,7 +73,7 @@ export default function Market() {
           <strong className="gain">
             0.0000000 <small>XLM</small>
           </strong>
-          <span>Verified Testnet · 6352782</span>
+          <span>Verified Testnet · {proof.ledger}</span>
         </div>
       </section>
       <Heading title="Clearing simulator" tag="Simulated">
@@ -218,8 +219,8 @@ export default function Market() {
             One snapshot cannot establish durable savings. If opposing demand is
             absent, the matched share is zero. If executable routes beat the
             agreed cross after fees, prefer those routes. The Testnet proof uses
-            tiny amounts and two keys under one test harness. Commercial
-            liquidity and independent wallet execution remain unproven.
+            two keys under one test harness. Commercial liquidity and
+            independent wallet execution remain unproven.
           </p>
         </Details>
       </div>

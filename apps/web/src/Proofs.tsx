@@ -12,11 +12,11 @@ import {
   type Report,
 } from "./shared";
 import { verifyLive } from "./api";
-import replay from "./data/AlreadyFilled-6352783.json";
-import invalid from "./data/InvalidBenchmark-6352781.json";
+import replay from "./data/AlreadyFilled-6353052.json";
+import invalid from "./data/InvalidBenchmark-6353050.json";
 import deploy from "./data/deployment-6352771.json";
-import download from "./data/settled-6352782.json?url";
-import committed from "./data/mainnet-2026-12-20T17-24-20-369Z.json?url";
+import download from "./data/settled-6353051.json?url";
+import committed from "./data/mainnet-2026-12-20T17-33-42-763Z.json?url";
 export function Receipts({ report }: { report: Report }) {
   const [result, show] = useState("");
   async function verify() {
@@ -32,7 +32,7 @@ export function Receipts({ report }: { report: Report }) {
   return (
     <>
       <Heading title="Clearing statement" tag="Verified Testnet">
-        <a href={download} download="settled-6352782.json">
+        <a href={download} download="settled-6353051.json">
           Download JSON ↓
         </a>
       </Heading>
@@ -57,12 +57,12 @@ export function Receipts({ report }: { report: Report }) {
           ))}
         </dl>
         <p>
-          The signed{" "}
+          Both signatures bind the same five-venue{" "}
           <a href={committed} download>
-            17:24 Mainnet snapshot ↓
+            17:33 Mainnet snapshot ↓
           </a>{" "}
-          used a 1.06488 USDC/EURC reference. The five-venue comparison was
-          recorded later. Both parties agreed to 53/50.
+          shown in Market Evidence. Reflector quoted 1.06502 USDC per EURC. The
+          signed rate was 213 / 200 (1.065).
         </p>
         <div className="overflow-x-auto">
           <table className="min-w-[680px]">

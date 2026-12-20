@@ -34,6 +34,8 @@ export const config = {
     horizon: "https://horizon.stellar.org",
     readOnly: true,
   },
+  benchmarkFile: "mainnet-2026-12-20T17-33-42-763Z.json",
+  flagship: { usdc: "106500000", eurc: "100000000" },
   checksum: "db145e8451c5325fafd6e9b2430eeb3a5784564b225f2d7fe6bd77d66aceb242",
 } as const;
 export type AssetCode = keyof typeof config.assets;

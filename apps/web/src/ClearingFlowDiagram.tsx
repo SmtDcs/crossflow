@@ -116,6 +116,17 @@ export default function ClearingFlowDiagram({
             </g>
           );
         })}
+        {mobile && (
+          <path
+            className="stream"
+            d="M338 251 V254 Q338 261 331 261 H78 Q70 261 70 269 V467"
+            stroke="var(--red)"
+            strokeDasharray="4 3"
+            strokeWidth={1 + (3 * (100 - percent)) / 100}
+            opacity=".75"
+            fill="none"
+          />
+        )}
         <g transform={mobile ? "translate(-413 257)" : undefined}>
           {row.quotes.map((q, i) => {
             const y = 58 + i * 38,
@@ -124,7 +135,11 @@ export default function ClearingFlowDiagram({
               <g key={q.venue} color={good ? "var(--green)" : "var(--red)"}>
                 <path
                   className="stream"
-                  d={`M${mobile ? 440 : 405} 134 C461 134 476 ${y} 533 ${y}`}
+                  d={
+                    mobile
+                      ? `M483 ${y} H533`
+                      : `M405 134 C461 134 476 ${y} 533 ${y}`
+                  }
                   stroke="currentColor"
                   strokeDasharray="4 3"
                   strokeWidth={1 + (3 * (100 - percent)) / 100}

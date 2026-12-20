@@ -21,10 +21,10 @@ const snapshot = read("benchmarks/mainnet-2026-12-20T17-33-42-763Z");
 if (createHash("sha256").update(snapshot).digest("hex") !== config.checksum)
   throw Error("Benchmark checksum mismatch.");
 const evidence = {
-  settled: JSON.parse(read("testnet/settled-6352782")),
+  settled: JSON.parse(read("testnet/settled-6353051")),
   deployment: JSON.parse(read("testnet/deployment-6352771")),
-  alreadyFilled: JSON.parse(read("testnet/AlreadyFilled-6352783")),
-  invalidBenchmark: JSON.parse(read("testnet/InvalidBenchmark-6352781")),
+  alreadyFilled: JSON.parse(read("testnet/AlreadyFilled-6353052")),
+  invalidBenchmark: JSON.parse(read("testnet/InvalidBenchmark-6353050")),
 };
 const address = z
   .string()

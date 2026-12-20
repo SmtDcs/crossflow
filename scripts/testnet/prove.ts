@@ -1,3 +1,4 @@
+import { config, clear } from "../../packages/protocol/src/index.ts";
 import {
   Address,
   authorizeEntry,
@@ -41,8 +42,12 @@ const { contract, wasmHash } = deployment;
 assert.equal(deployment.network, network);
 assert.equal(deployment.config.admin, accounts.sponsor);
 const benchmark = createHash("sha256")
-  .update(latest("evidence/benchmarks", "mainnet-"))
+  .update(readFileSync("evidence/benchmarks/" + config.benchmarkFile))
   .digest();
+assert.equal(benchmark.toString("hex"), config.checksum);
+const usd = BigInt(process.env.USDC_UNITS ?? config.flagship.usdc);
+const eur = BigInt(process.env.EURC_UNITS ?? config.flagship.eurc);
+const { num, den } = clear(usd, eur);
 const bytes = xdr.ScVal.scvBytes;
 const start = (await server.getLatestLedger()).sequence;
 const deadline = start + 120;
@@ -66,15 +71,15 @@ function intent(
     salt: bytes(randomBytes(32)),
   });
 }
-const left = intent(accounts.a, usdc, eurc, 53n, 50n);
-const right = intent(accounts.b, eurc, usdc, 50n, 53n);
+const left = intent(accounts.a, usdc, eurc, usd, eur);
+const right = intent(accounts.b, eurc, usdc, eur, usd);
 function operation(
   auth: xdr.SorobanAuthorizationEntry[] = [],
   hash = benchmark,
 ) {
   const params = struct({
-    price_num: i128(53n),
-    price_den: i128(50n),
+    price_num: i128(num),
+    price_den: i128(den),
     fee_bps: u32(0),
     benchmark_hash: bytes(hash),
   });
@@ -123,7 +128,7 @@ for (const entry of entries) {
       args: [
         addr(owner),
         addr(first ? accounts.b : accounts.a),
-        i128(first ? 53n : 50n),
+        i128(first ? usd : eur),
       ],
     }),
     0,
@@ -218,6 +223,11 @@ async function negative(
   record(name + "-" + proof.ledger, proof);
   return proof;
 }
+const [aState, bState] = await snapshot();
+for (const state of [aState, bState])
+  assert.equal(state.balances.XLM, "0.0000000");
+assert(BigInt(aState.balances.USDC.replace(".", "")) >= usd);
+assert(BigInt(bState.balances.EURC.replace(".", "")) >= eur);
 const prepared = await prepare();
 await negative(
   prepared,
@@ -267,8 +277,8 @@ for (const i of [0, 1]) {
   assert.equal(after[i].balances.XLM, before[i].balances.XLM);
   assert.equal(after[i].sequence, before[i].sequence);
   for (const [asset, amount] of [
-    ["USDC", -53n],
-    ["EURC", 50n],
+    ["USDC", -usd],
+    ["EURC", eur],
   ] as const) {
     assert.equal(
       units(after[i].balances[asset]) - units(before[i].balances[asset]),

@@ -10,16 +10,16 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 import { config } from "@crossflow/protocol";
-import proof from "../../web/src/data/settled-6352782.json" with { type: "json" };
+import proof from "../../web/src/data/settled-6353051.json" with { type: "json" };
 import trees from "../../web/src/data/trees.json" with { type: "json" };
 
-test("embedded archives preserve original bytes and distinct commitments", () => {
+test("embedded archives preserve original bytes and a shared commitment", () => {
+  assert.equal(proof.receipt.benchmark_hash, config.checksum);
   for (const path of [
-    "testnet/AlreadyFilled-6352783",
-    "testnet/InvalidBenchmark-6352781",
+    "testnet/AlreadyFilled-6353052",
+    "testnet/InvalidBenchmark-6353050",
     "testnet/deployment-6352771",
-    "testnet/settled-6352782",
-    "benchmarks/mainnet-2026-12-20T17-24-20-369Z",
+    "testnet/settled-6353051",
     "benchmarks/mainnet-2026-12-20T17-33-42-763Z",
   ]) {
     const bytes = readFileSync("evidence/" + path + ".json");
@@ -30,7 +30,7 @@ test("embedded archives preserve original bytes and distinct commitments", () =>
     if (path.startsWith("benchmarks"))
       assert.equal(
         createHash("sha256").update(bytes).digest("hex"),
-        path.includes("17-33") ? config.checksum : proof.receipt.benchmark_hash,
+        config.checksum,
       );
   }
 });
