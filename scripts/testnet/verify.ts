@@ -64,11 +64,23 @@ const setup = proof("setup");
 const deploy = proof("deployment");
 const settled = proof("settled");
 const { accounts } = setup;
-const live = !process.argv.includes("--offline")
-  ? new rpc.Server("https://soroban-testnet.stellar.org")
-  : null;
+const offline = process.argv.includes("--offline");
+async function pickLiveRpc(): Promise<rpc.Server | null> {
+  if (offline) return null;
+  let lastError: unknown;
+  for (const url of config.rpc) {
+    try {
+      const candidate = new rpc.Server(url);
+      if ((await candidate.getNetwork()).passphrase === network)
+        return candidate;
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError ?? Error("All configured Testnet RPC endpoints failed.");
+}
+const live = await pickLiveRpc();
 if (live) {
-  assert.equal((await live.getNetwork()).passphrase, network);
   for (const hash of [setup.hash, deploy.upload, deploy.deploy]) {
     const r = await live.getTransaction(hash);
     assert(r.status === "SUCCESS");
