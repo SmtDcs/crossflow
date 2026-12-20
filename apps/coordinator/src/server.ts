@@ -72,12 +72,10 @@ export function createServer(key?: Keypair, chain = stellar, now = Date.now) {
     if (e instanceof Diagnostic)
       return res.code(e.status).send({ error: e.message });
     if (e instanceof z.ZodError || (e instanceof Error && "statusCode" in e))
-      return res
-        .code(400)
-        .send({
-          error:
-            "Invalid request. Check addresses and positive base-unit amounts.",
-        });
+      return res.code(400).send({
+        error:
+          "Invalid request. Check addresses and positive base-unit amounts.",
+      });
     return res.code(502).send({ error: "Unable to complete Testnet request." });
   });
   app.get("/v1/health", async () => ({
@@ -190,6 +188,7 @@ export function createServer(key?: Keypair, chain = stellar, now = Date.now) {
   });
   app.post(path + "/submit", async (req) => {
     const { m } = lookup(idOf(req), req);
+    z.strictObject({}).optional().parse(req.body);
     if (!key)
       throw new Diagnostic(
         "Read-only coordinator. Configure RELAYER_SECRET on the server to submit.",

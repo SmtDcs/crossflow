@@ -1,0 +1,491 @@
+{
+  "version": 1,
+  "network": "Public Global Stellar Network ; September 2015",
+  "startedAt": "2026-12-20T17:24:20.369Z",
+  "finishedAt": "2026-12-20T17:24:23.977Z",
+  "router": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+  "reference": {
+    "oracle": "CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M",
+    "host": "https://soroban-rpc.mainnet.stellar.gateway.fm",
+    "ledger": 66099216,
+    "price": "106488174817108",
+    "precision": 14,
+    "timestamp": 1797787200,
+    "pair": "USDC per EURC"
+  },
+  "aggregator": "disabled-missing-key",
+  "rows": [
+    {
+      "from": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "to": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "input": "10000000000",
+      "fair": "9390714055",
+      "observedAt": 1797787462,
+      "ageSeconds": 262,
+      "stale": false,
+      "quotes": [
+        {
+          "venue": "sdex",
+          "out": "9396949799",
+          "path": [],
+          "host": "https://horizon.stellar.org",
+          "costBps": -6.64,
+          "deviationOver100Bps": false,
+          "latencyMs": 832
+        },
+        {
+          "venue": "aquarius",
+          "out": "9377221977",
+          "legs": [
+            {
+              "pools": [
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U"
+              ],
+              "path": [
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+              ]
+            }
+          ],
+          "costBps": 14.36,
+          "deviationOver100Bps": false,
+          "latencyMs": 267
+        },
+        {
+          "venue": "aquariusSplit",
+          "out": "9377221977",
+          "legs": [
+            {
+              "share": 10000,
+              "pools": [
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U"
+              ],
+              "path": [
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+              ]
+            }
+          ],
+          "costBps": 14.36,
+          "deviationOver100Bps": false,
+          "latencyMs": 424
+        },
+        {
+          "venue": "soroswapDirect",
+          "out": "9329895936",
+          "ledger": 66099216,
+          "host": "https://soroban-rpc.mainnet.stellar.gateway.fm",
+          "costBps": 64.76,
+          "deviationOver100Bps": false,
+          "latencyMs": 148
+        }
+      ]
+    },
+    {
+      "from": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "to": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "input": "100000000000",
+      "fair": "93907140555",
+      "observedAt": 1797787462,
+      "ageSeconds": 262,
+      "stale": false,
+      "quotes": [
+        {
+          "venue": "sdex",
+          "out": "93859506945",
+          "path": [],
+          "host": "https://horizon.stellar.org",
+          "costBps": 5.07,
+          "deviationOver100Bps": false,
+          "latencyMs": 282
+        },
+        {
+          "venue": "aquarius",
+          "out": "93377664927",
+          "legs": [
+            {
+              "pools": [
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U"
+              ],
+              "path": [
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+              ]
+            }
+          ],
+          "costBps": 56.38,
+          "deviationOver100Bps": false,
+          "latencyMs": 166
+        },
+        {
+          "venue": "aquariusSplit",
+          "out": "93458322122",
+          "legs": [
+            {
+              "share": 2500,
+              "pools": [
+                "CDTSE6RLRI7ZO25JSER6E4SQR4PHJJNONEGS5HDJ3Y6LAKECRZKYN5CA"
+              ],
+              "path": [
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+              ]
+            },
+            {
+              "share": 7500,
+              "pools": [
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U"
+              ],
+              "path": [
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+              ]
+            }
+          ],
+          "costBps": 47.79,
+          "deviationOver100Bps": false,
+          "latencyMs": 254
+        },
+        {
+          "venue": "soroswapDirect",
+          "out": "90309235193",
+          "ledger": 66099216,
+          "host": "https://soroban-rpc.mainnet.stellar.gateway.fm",
+          "costBps": 383.13,
+          "deviationOver100Bps": true,
+          "latencyMs": 118
+        }
+      ]
+    },
+    {
+      "from": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "to": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "input": "500000000000",
+      "fair": "469535702775",
+      "observedAt": 1797787462,
+      "ageSeconds": 262,
+      "stale": false,
+      "quotes": [
+        {
+          "venue": "sdex",
+          "out": "453512158245",
+          "path": [],
+          "host": "https://horizon.stellar.org",
+          "costBps": 341.26,
+          "deviationOver100Bps": true,
+          "latencyMs": 288
+        },
+        {
+          "venue": "aquarius",
+          "out": "248726578736",
+          "legs": [
+            {
+              "pools": [
+                "CDTSE6RLRI7ZO25JSER6E4SQR4PHJJNONEGS5HDJ3Y6LAKECRZKYN5CA"
+              ],
+              "path": [
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+              ]
+            }
+          ],
+          "costBps": 4702.71,
+          "deviationOver100Bps": true,
+          "latencyMs": 109
+        },
+        {
+          "venue": "aquariusSplit",
+          "out": "461002443202",
+          "legs": [
+            {
+              "share": 5000,
+              "pools": [
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U"
+              ],
+              "path": [
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+              ]
+            },
+            {
+              "share": 5000,
+              "pools": [
+                "CDTSE6RLRI7ZO25JSER6E4SQR4PHJJNONEGS5HDJ3Y6LAKECRZKYN5CA"
+              ],
+              "path": [
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+              ]
+            }
+          ],
+          "costBps": 181.73,
+          "deviationOver100Bps": true,
+          "latencyMs": 255
+        },
+        {
+          "venue": "soroswapDirect",
+          "out": "395253995160",
+          "ledger": 66099216,
+          "host": "https://soroban-rpc.mainnet.stellar.gateway.fm",
+          "costBps": 1582.02,
+          "deviationOver100Bps": true,
+          "latencyMs": 100
+        }
+      ]
+    },
+    {
+      "from": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "to": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "input": "10000000000",
+      "fair": "10648817481",
+      "observedAt": 1797787463,
+      "ageSeconds": 263,
+      "stale": false,
+      "quotes": [
+        {
+          "venue": "sdex",
+          "out": "10632905000",
+          "path": [],
+          "host": "https://horizon.stellar.org",
+          "costBps": 14.94,
+          "deviationOver100Bps": false,
+          "latencyMs": 343
+        },
+        {
+          "venue": "aquarius",
+          "out": "10611253551",
+          "legs": [
+            {
+              "pools": [
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ"
+              ],
+              "path": [
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+              ]
+            }
+          ],
+          "costBps": 35.27,
+          "deviationOver100Bps": false,
+          "latencyMs": 112
+        },
+        {
+          "venue": "aquariusSplit",
+          "out": "10612271188",
+          "legs": [
+            {
+              "share": 2500,
+              "pools": [
+                "CDTSE6RLRI7ZO25JSER6E4SQR4PHJJNONEGS5HDJ3Y6LAKECRZKYN5CA"
+              ],
+              "path": [
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+              ]
+            },
+            {
+              "share": 7500,
+              "pools": [
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ"
+              ],
+              "path": [
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+              ]
+            }
+          ],
+          "costBps": 34.31,
+          "deviationOver100Bps": false,
+          "latencyMs": 755
+        },
+        {
+          "venue": "soroswapDirect",
+          "out": "10573269880",
+          "ledger": 66099216,
+          "host": "https://soroban-rpc.mainnet.stellar.gateway.fm",
+          "costBps": 70.94,
+          "deviationOver100Bps": false,
+          "latencyMs": 121
+        }
+      ]
+    },
+    {
+      "from": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "to": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "input": "100000000000",
+      "fair": "106488174817",
+      "observedAt": 1797787463,
+      "ageSeconds": 263,
+      "stale": false,
+      "quotes": [
+        {
+          "venue": "sdex",
+          "out": "105473192505",
+          "path": [],
+          "host": "https://horizon.stellar.org",
+          "costBps": 95.31,
+          "deviationOver100Bps": false,
+          "latencyMs": 265
+        },
+        {
+          "venue": "aquarius",
+          "out": "105636252928",
+          "legs": [
+            {
+              "pools": [
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ"
+              ],
+              "path": [
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+              ]
+            }
+          ],
+          "costBps": 80,
+          "deviationOver100Bps": false,
+          "latencyMs": 108
+        },
+        {
+          "venue": "aquariusSplit",
+          "out": "105636252928",
+          "legs": [
+            {
+              "share": 10000,
+              "pools": [
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ"
+              ],
+              "path": [
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+              ]
+            }
+          ],
+          "costBps": 80,
+          "deviationOver100Bps": false,
+          "latencyMs": 273
+        },
+        {
+          "venue": "soroswapDirect",
+          "out": "102133692582",
+          "ledger": 66099216,
+          "host": "https://soroban-rpc.mainnet.stellar.gateway.fm",
+          "costBps": 408.91,
+          "deviationOver100Bps": true,
+          "latencyMs": 129
+        }
+      ]
+    },
+    {
+      "from": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "to": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "input": "500000000000",
+      "fair": "532440874085",
+      "observedAt": 1797787463,
+      "ageSeconds": 263,
+      "stale": false,
+      "quotes": [
+        {
+          "venue": "sdex",
+          "out": "147647179776",
+          "path": [
+            {
+              "asset_type": "native"
+            }
+          ],
+          "host": "https://horizon.stellar.org",
+          "costBps": 7226.97,
+          "deviationOver100Bps": true,
+          "latencyMs": 260
+        },
+        {
+          "venue": "aquarius",
+          "out": "186584713854",
+          "legs": [
+            {
+              "pools": [
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ"
+              ],
+              "path": [
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+              ]
+            }
+          ],
+          "costBps": 6495.67,
+          "deviationOver100Bps": true,
+          "latencyMs": 119
+        },
+        {
+          "venue": "aquariusSplit",
+          "out": "192782388676",
+          "legs": [
+            {
+              "share": 5625,
+              "pools": [
+                "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+                "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ"
+              ],
+              "path": [
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+                "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+              ]
+            },
+            {
+              "share": 1875,
+              "pools": [
+                "CB37QM6EHVBDDNK7MAVQESV7WPLKV6G36TR7MHAOYWPZXLPQUWSDOK4E"
+              ],
+              "path": [
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+              ]
+            },
+            {
+              "share": 2500,
+              "pools": [
+                "CAJAQRYP5NQKLK6DJNTI4AVH3MXL3GYU7LYKT7JWMMRD7PFNF64RV6BM"
+              ],
+              "path": [
+                "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+                "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+              ]
+            }
+          ],
+          "costBps": 6379.27,
+          "deviationOver100Bps": true,
+          "latencyMs": 274
+        },
+        {
+          "venue": "soroswapDirect",
+          "out": "443564584091",
+          "ledger": 66099216,
+          "host": "https://soroban-rpc.mainnet.stellar.gateway.fm",
+          "costBps": 1669.22,
+          "deviationOver100Bps": true,
+          "latencyMs": 142
+        }
+      ]
+    }
+  ]
+}

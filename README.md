@@ -2,7 +2,45 @@
 
 Two treasuries exchange opposing USDC and EURC flows in a single Stellar transaction. Each signs the complete settlement and its own debit. A relayer pays the network fee.
 
-F1 for SmtDcs/crossflow. **Testnet only for execution.** Mainnet is read-only. Experimental software, unaudited. The coordinator, shared protocol package and web app are reserved for a later phase.
+**Testnet only for execution.** Mainnet is read-only. Experimental software, unaudited.
+
+## Run the clearing desk
+
+Use Node 24 and pnpm 11.24.0 from this directory.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open http://localhost:5173. The coordinator listens on 127.0.0.1:8787. The market, recorded walkthrough, receipts and security proofs work without a wallet or coordinator. The two Horizon checks and RPC fallback need internet access. For an independent static build use `pnpm build` and serve `apps/web/dist`. Vercel settings in `vercel.json` use the repository root and hash navigation.
+
+The [five-venue benchmark](evidence/benchmarks/mainnet-2026-12-20T17-33-42-763Z.json) contains 30 indicative quotes and a 1.06502411002777 DEX reference. At 50K, the best EURC to USDC and USDC to EURC shortfalls were 1,194.91 and 180.43 bps respectively. These are deviations from a recorded reference, not realized losses. The simulator holds the residual quote rate constant and assumes the matched portion clears at reference. Actual clearing uses only the amounts the two owners sign. The earlier Testnet receipt binds the **17:24** file, whose reference was 1.06488174817108. The four Reflector IDs in [protocol config](packages/protocol/src/index.ts) are read-only metadata.
+
+### Testnet signing
+
+Use separate funded Testnet G-accounts with both authorized Circle trustlines. The recorded addresses support inspection only. On Settle, enter both accounts and amounts, check each balance and create a match. Use the private A and B links in separate wallets. The URL fragment contains a temporary bearer token. Anyone with a link can retrieve that side’s unsigned entry. Each owner should check both addresses, amounts and deadline before signing. Both signatures must verify before either side can submit. A returned hash indicates submission, not confirmation. Follow its Horizon link.
+
+Configure the local coordinator using an ignored root `.env`. Set `PORT` to change the listener and `VITE_COORDINATOR_URL` to change the browser endpoint. Static production defaults to standalone. Set `WEB_ORIGIN` for a different browser origin. Only supply a dedicated, funded Testnet `RELAYER_SECRET` to the server when enabling submission. With no key the desk simulates using the archived public source. It never reads the harness key file. Keep the coordinator local. The in-memory demo has no production rate control or durable queue. The fee ceiling is 0.1 XLM per submission. A relayer can withhold a transaction and Testnet RPC history can expire.
+
+### HTTP interface
+
+Amounts in JSON are **positive base-unit strings** (10,000,000 per token). Use `Content-Type: application/json` on requests with a body.
+
+| Method and path | Request or result |
+|---|---|
+| GET /v1/health · /v1/config | Network, mode and pinned configuration |
+| GET /v1/benchmarks/latest · /v1/evidence | Snapshot and SHA-256, or deployment, success and reverts |
+| POST /v1/preflight | `{address,sell,amount?,minimum?}` with USDC or EURC, or `{accounts:[…]}` for up to two |
+| POST /v1/matches | `{a,b,usdc,eurc}` returns terms, id and tokens.a / tokens.b |
+| GET /v1/matches/:id | Public terms and signature status. Bearer token adds side and unsigned entry |
+| POST /v1/matches/:id/signatures | Side bearer token and `{signedEntry}` containing base64 V2 entry XDR. SEP-43 signs the authorization preimage, then the SDK wraps the signature |
+| POST /v1/matches/:id/submit | Either side bearer token and `{}`. Enforcing simulation precedes source signing |
+| POST /v1/intents/cancel-prep | Side bearer token and `{id}`. Returns unsigned cancellation for that match side only |
+
+Matches time out after five minutes or on coordinator restart. Authorization expires on-chain at the independent 120-ledger deadline. Resetting the UI does not cancel an intent. Preparation alone does not broadcast cancellation.
+
+Run `pnpm typecheck && pnpm test && pnpm build` for the workspaces. Tests compare embedded files byte-for-byte and re-decode both displayed authorization trees.
 
 ## Verify the archived run
 
@@ -67,7 +105,7 @@ Run `pnpm benchmark`. The [archived snapshot](evidence/benchmarks/mainnet-2026-1
 | 10k EURC | 95.31 | 80.00 | 80.00 | 408.91 |
 | 50k EURC | 7226.97 | 6495.67 | 6379.27 | 1669.22 |
 
-The optional [Soroswap Full Aggregator](https://docs.soroswap.finance/api-reference/quote/quote) adapter activates when SOROSWAP_API_KEY is in the process environment. To use an ignored local .env file run `node --env-file=.env scripts/benchmark/collect.ts`. No key was available for this capture. Aggregator routes may overlap SDEX and other venues. One observation cannot establish recurring savings.
+The optional [Soroswap Full Aggregator](https://docs.soroswap.finance/api-reference/quote/quote) adapter activates when SOROSWAP_API_KEY is in the process environment. To use an ignored local .env file run `node --env-file=.env scripts/benchmark/collect.ts`. The 17:24 capture omitted that adapter. The 17:33 capture includes it. Aggregator routes may overlap SDEX and other venues. One observation cannot establish recurring savings.
 
 ## Reproduce with fresh Testnet accounts
 
