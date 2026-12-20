@@ -431,7 +431,7 @@
   background: #111312;
   font: 12px/1.6 var(--mono);
   margin: 16px 0;
-  max-height: 280px;
+  max-height: none;
 }
 .receipt h3:last-of-type {
   margin: 28px 0 16px;
