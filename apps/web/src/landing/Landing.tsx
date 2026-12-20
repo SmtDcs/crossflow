@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Mark,
+  userGas,
   proof,
   receipt,
   txLink,
@@ -65,12 +66,13 @@ function Evidence() {
   return (
     <section id="evidence" className="measure">
       <div className="ledger-head">
-        <h2>Mainnet quotes</h2>
+        <h2>Live Mainnet quote comparison</h2>
         <time dateTime="2026-12-20T17:33:42.763Z">20 Dec 2026 · 17:33 UTC</time>
       </div>
       <p>
-        50,000 EURC → USDC at a Reflector rate of {fmt(rate, 5)} USDC per EURC.
-        The unrounded rate yields {money(row.fair)} USDC.
+        We sampled all five Stellar Mainnet venues for 50,000 EURC → USDC
+        against the read-only Reflector mid-rate ({fmt(rate, 5)} USDC per EURC,
+        or {money(row.fair)} USDC unrounded).
       </p>
       <table aria-label="Recorded Mainnet quotes for 50,000 EURC">
         <thead>
@@ -96,7 +98,10 @@ function Evidence() {
           ))}
         </tbody>
       </table>
-      <p>Indicative quotes across different ledgers. Network fees excluded.</p>
+      <p>
+        Single-snapshot indicative quotes across live ledgers. Network fees
+        excluded.
+      </p>
     </section>
   );
 }
@@ -105,19 +110,32 @@ function Security() {
   return (
     <section id="security" className="measure grid12">
       <div>
-        <h2>What the wallets sign</h2>
+        <h2>
+          How settlement stays{" "}
+          <span className="whitespace-nowrap">non-custodial</span>
+        </h2>
         <p>
-          Each wallet signs a V2 authorization tree covering the settlement and
-          its exact debit. Stellar Asset Contracts transfer both assets directly
-          between wallets or revert both transfers. Each wallet needs an
-          authorized trustline in advance. CAP-0073 cannot create a sponsored
-          trustline during settlement.
+          Each treasury wallet signs a scoped Soroban V2 authorization that
+          approves only this exchange and its exact asset debit. Stellar Asset
+          Contracts transfer both assets directly between wallets in one
+          transaction, or revert both if any condition fails. Both accounts must
+          hold authorized trustlines beforehand, because{" "}
+          <span className="whitespace-nowrap">CAP-0073</span> cannot create
+          sponsored trustlines during settlement.
         </p>
         <a href="/app#security">Inspect security proofs →</a>
       </div>
-      <div className="receipt">
+      <div className="receipt paper">
         <h3>Testnet settlement · Ledger {proof.ledger}</h3>
-        <pre>
+        <dl>
+          <dt>Exchange</dt>
+          <dd>10.65 USDC ↔ 10.00 EURC</dd>
+          <dt>User wallet gas</dt>
+          <dd>{userGas} XLM</dd>
+          <dt>Relayer fee</dt>
+          <dd>{money(proof.fee)} XLM</dd>
+        </dl>
+        <pre tabIndex={0}>
           {JSON.stringify(
             {
               settlement_id: receipt.settlement_id,

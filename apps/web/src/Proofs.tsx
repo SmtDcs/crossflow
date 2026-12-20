@@ -37,14 +37,15 @@ export function Receipts({ report }: { report: Report }) {
     <>
       <section className="verification dark-panel">
         <div>
-          <div className="eyebrow">
-            Verified Testnet · Ledger {proof.ledger}
-          </div>
+          <div className="eyebrow">Verified settlement</div>
           <h2>
             {decimal(receipt.usdc_sold)} USDC <span>↔</span>{" "}
             {decimal(receipt.eurc_sold)} EURC
           </h2>
-          <code>User gas: {userGas} XLM</code>
+          <p>
+            Confirmed on Stellar Testnet ledger {proof.ledger}. Both treasury
+            wallets stayed at {userGas} XLM.
+          </p>
         </div>
         <div className="verify-tool">
           <button
@@ -54,7 +55,7 @@ export function Receipts({ report }: { report: Report }) {
           >
             {result === "Checking"
               ? "Checking Testnet…"
-              : "Verify Live on Horizon Testnet"}
+              : "Verify live on Horizon Testnet"}
           </button>
           <div role="status">
             {result && <Badge>{result}</Badge>}
@@ -82,12 +83,12 @@ export function Receipts({ report }: { report: Report }) {
         </div>
         <dl className="ids">
           {Object.entries({
-            transaction: proof.hash,
-            contract: proof.contract,
-            settlement_id: receipt.settlement_id,
-            intent_a_id: receipt.intent_a_id,
-            intent_b_id: receipt.intent_b_id,
-            benchmark_sha256: receipt.benchmark_hash,
+            Transaction: proof.hash,
+            Contract: proof.contract,
+            "Settlement ID": receipt.settlement_id,
+            "Treasury A intent": receipt.intent_a_id,
+            "Treasury B intent": receipt.intent_b_id,
+            "Benchmark SHA-256": receipt.benchmark_hash,
           }).map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
@@ -101,12 +102,12 @@ export function Receipts({ report }: { report: Report }) {
         <p>
           Both signatures bind the same five-venue{" "}
           <a href={committed} download>
-            17:33 Mainnet snapshot ↓
+            20 Dec 2026, 17:33 UTC Mainnet snapshot ↓
           </a>{" "}
           shown in Market. Reflector quoted 1.06502 USDC per EURC. The signed
-          rate was 213 / 200 (1.065).
+          rate is 1.065 USDC per EURC, encoded on-chain as 213/200.
         </p>
-        <div className="overflow-x-auto" tabIndex={0}>
+        <div className="ledger overflow-x-auto" tabIndex={0}>
           <table className="min-w-[680px]">
             <thead>
               <tr>
@@ -132,7 +133,7 @@ export function Receipts({ report }: { report: Report }) {
             </tbody>
           </table>
         </div>
-        <div className="overflow-x-auto" tabIndex={0}>
+        <div className="ledger overflow-x-auto" tabIndex={0}>
           <table className="min-w-[680px]">
             <thead>
               <tr>
@@ -194,7 +195,7 @@ export function Security({ embedded = false }: { embedded?: boolean }) {
             </h3>
             <p>
               {p.code === 9
-                ? "A second settlement reused filled intents. The contract rejected the replay."
+                ? "The contract rejected a second attempt to settle the same two orders."
                 : "The transaction passed 32 zero bytes as the benchmark hash. The contract rejected it."}
             </p>
             <code>{p.simulationError}</code>
@@ -212,7 +213,7 @@ export function Security({ embedded = false }: { embedded?: boolean }) {
       </div>
       <Heading title="Relayer authority" tag="Verified Testnet" />
       <div className="overflow-x-auto" tabIndex={0}>
-        <table className="matrix min-w-[560px]">
+        <table className="matrix">
           <thead>
             <tr>
               <th className="gain">Can</th>
@@ -241,10 +242,7 @@ export function Security({ embedded = false }: { embedded?: boolean }) {
       </div>
       <div className="policies">
         <section>
-          <Heading
-            title="Authorization & enforcing simulation"
-            tag="Simulated"
-          />
+          <Heading title="Signature checks" tag="Simulated" />
           <p>
             Each V2 signature binds a network, owner, nonce, expiration and
             invocation tree. The client reconstructs the settle call and the
@@ -254,7 +252,7 @@ export function Security({ embedded = false }: { embedded?: boolean }) {
           </p>
         </section>
         <section>
-          <Heading title="Trustline guards" tag="Horizon preflight" />
+          <Heading title="Trustline requirements" tag="Horizon preflight" />
           <p>
             The desk checks the Circle issuer, full authorization, selling
             liabilities and remaining buy limit. CAP-0073 cannot create a
@@ -273,7 +271,7 @@ export function Security({ embedded = false }: { embedded?: boolean }) {
           </p>
         </section>
         <section>
-          <Heading title="Contract invariants" tag="Local Rust suite" />
+          <Heading title="Contract tests" tag="Local Rust suite" />
           <p>
             13/13 tests passed across all 18 contract error codes. Property
             tests cover conservation. Pausing, expiry, cancellation, fees,

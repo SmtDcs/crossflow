@@ -71,9 +71,9 @@ export default function ChamberScene() {
       const mobile = width < 768;
       const pull = smooth(0.145, 0.365, p),
         cross = 1 - (1 - smooth(0.45, 0.705, p)) ** 2,
-        lock = smooth(0.69, 0.765, p),
+        lock = smooth(0.69, 0.76, p),
         wipe = smooth(0.88, 1, p);
-      const scars = smooth(0.234, 0.398, p);
+      const scars = smooth(0.228, 0.33, p);
       pin.style.setProperty("--approach", String(cross));
       const opacity = [
         1 - smooth(0.14, 0.198, p),
@@ -281,30 +281,36 @@ export default function ChamberScene() {
           <div className="caption opening grid12">
             <div>
               <h1>
-                One seam.
+                Direct USDC ↔ EURC
                 <br />
-                Zero user gas.
+                clearing on Stellar.
               </h1>
               <p>
-                On Stellar Mainnet, the best quote for 50,000 EURC fell{" "}
-                {fmt(best.costBps, 2)} bps short.
+                Two treasuries match directly at an agreed rate — avoiding thin
+                DEX liquidity with zero XLM gas on user wallets.
               </p>
             </div>
             <div className="imprint mono">
               <span>Testnet ledger {proof.ledger}</span>
-              <span>10.65 USDC ↔ 10.00 EURC</span>
-              <span>0.0000000 XLM</span>
+              <span>10.65 USDC for 10.00 EURC (1.065)</span>
+              <span>User wallet gas · 0.0000000 XLM</span>
             </div>
           </div>
           <div className="caption fracture">
-            <h2>Best quote shortfall</h2>
+            <time className="mono" dateTime="2026-12-20T17:33Z">
+              20 Dec 2026 · 17:33 UTC
+            </time>
+            <h2>What routing 50,000 EURC costs today</h2>
             <div className="shortfall">{dollars.format(difference)}</div>
-            <p>50,000 EURC → USDC · Mainnet</p>
+            <p>
+              Even the best live Stellar Mainnet quote fell{" "}
+              {fmt(best.costBps, 2)} bps below the mid-market reference.
+            </p>
             <ul>
               {row.quotes.map((q) => (
                 <li key={q.venue}>
                   <span>{venues[q.venue].replace(" Aggregator", "")}</span>
-                  <span className="mono">{fmt(q.costBps)} bps</span>
+                  <span className="mono">{fmt(q.costBps, 2)} bps</span>
                   <div style={{ width: (q.costBps / maximum) * 100 + "%" }} />
                 </li>
               ))}
@@ -312,28 +318,28 @@ export default function ChamberScene() {
           </div>
           <div className="caption crossing">
             <h2>
-              Two wallets.
+              Two treasuries.
               <br />
               One agreed rate.
             </h2>
-            <p className="mono">
-              Testnet · {receipt.price_num} / {receipt.price_den}
-              <br />
-              {receipt.fee_bps} bps settlement fee
+            <p>
+              Both wallets sign 1.065 USDC per EURC ({receipt.price_num}/
+              {receipt.price_den}) with a {receipt.fee_bps} bps protocol fee. A
+              relayer submits the swap and pays the XLM fee — if either leg
+              fails, both revert.
             </p>
           </div>
           <div className="caption settled">
-            <h2>Settled on Testnet.</h2>
+            <h2>Proven live on Stellar Testnet.</h2>
             <div>
-              <p className="mono">
-                Ledger {proof.ledger} · 10.65 USDC ↔ 10.00 EURC
-                <br />
-                User gas 0.0000000 XLM ·{" "}
-                <span>Relayer {money(proof.fee)} XLM</span>
+              <p>
+                Ledger {proof.ledger} settled 10.65 USDC for 10.00 EURC while
+                both treasury wallets stayed at 0.0000000 XLM.{" "}
+                <span>Relayer fee: {money(proof.fee)} XLM.</span>
               </p>
               <div>
                 <a href={txLink(proof.hash)}>Verify on Horizon ↗</a>
-                <a href="/app#receipts">Inspect in Desk →</a>
+                <a href="/app#receipts">Open Clearing Desk →</a>
               </div>
             </div>
           </div>

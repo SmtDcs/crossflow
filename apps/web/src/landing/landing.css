@@ -1,7 +1,7 @@
 .landing {
   --nav: 80px;
   --edge: 48px;
-  --green: var(--ink);
+
   overflow: clip;
 }
 .measure {
@@ -58,6 +58,7 @@
   text-decoration: none;
 }
 .topbar .launch {
+  border-radius: 999px;
   background: var(--type);
   color: var(--surface);
   padding: 12px 21px;
@@ -213,21 +214,24 @@
   align-items: end;
 }
 .opening > div:first-child {
-  grid-column: span 7;
+  grid-column: span 8;
 }
 .opening h1 {
-  font-size: min(8.42vw, 13.5svh);
-  line-height: 0.92;
+  font-size: min(6.25vw, 9.2svh);
+  line-height: 0.98;
   letter-spacing: -0.078em;
   margin-left: -0.055em;
 }
 .opening p {
-  margin-top: 3.1svh;
+  max-width: 53ch;
+  text-wrap: balance;
+  margin-top: 2.3svh;
   font-size: clamp(15px, 1.3vw, 27px);
   letter-spacing: -0.022em;
 }
 .imprint {
   grid-column: 9/-1;
+  align-self: start;
   display: grid;
   font-size: clamp(13px, 1.07vw, 21px);
   line-height: 1.75;
@@ -238,8 +242,14 @@
   top: 54%;
   transform: translateY(-50%);
 }
+.fracture time {
+  display: block;
+  color: var(--alloy);
+  font-size: 13px;
+  margin-bottom: 1.4svh;
+}
 .fracture h2 {
-  font-size: clamp(25px, 2.35vw, 54px);
+  font-size: clamp(23px, 2.22vw, 54px);
   letter-spacing: -0.04em;
 }
 .shortfall {
@@ -293,10 +303,21 @@
   margin-bottom: 3svh;
 }
 .crossing p {
+  max-width: 43%;
   opacity: calc(0.42 + 0.58 * var(--approach, 1));
   transform: translateY(calc((1 - var(--approach, 1)) * 10px));
   font-size: clamp(16px, 1.48vw, 32px);
-  text-align: right;
+  text-align: left;
+  text-wrap: pretty;
+}
+.settled p {
+  max-width: 61ch;
+}
+.settled a {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: #d7c4a388;
 }
 .settled {
   top: auto;
@@ -337,11 +358,11 @@
   font-size: 14px;
 }
 #evidence table {
-  margin-top: 54px;
+  margin-top: 36px;
   font-size: clamp(15px, 1.38vw, 23px);
 }
 #evidence :is(th, td) {
-  padding: clamp(18px, 1.7vw, 40px) 0;
+  padding: clamp(14px, 1.25vw, 34px) 0;
   background: none;
 }
 #evidence th {
@@ -352,18 +373,19 @@
 }
 #simulator,
 #security {
-  padding-block: clamp(64px, 9vw, 184px);
+  padding-block: clamp(56px, 6vw, 140px);
 }
 #simulator h2 {
-  margin-bottom: 4vw;
+  margin-bottom: 16px;
 }
 #simulator,
 #security {
   scroll-margin-top: 32px;
 }
-.landing .model {
-  border-inline: none;
-  background: none;
+#simulator > p {
+  font-size: clamp(16px, 1.35vw, 24px);
+  max-width: 70ch;
+  margin-bottom: 32px;
 }
 .landing .controls {
   padding-inline: 0;
@@ -385,6 +407,12 @@
 }
 #security > div:first-child {
   grid-column: span 5;
+  text-wrap: pretty;
+}
+#security h2,
+.fracture h2,
+.settled h2 {
+  text-wrap: balance;
 }
 #security p {
   margin: 32px 0;
@@ -395,23 +423,25 @@
 .receipt {
   grid-column: 7/-1;
 }
+.receipt dl {
+  font-variant-numeric: tabular-nums;
+}
 .receipt pre {
-  max-height: none;
-  font: clamp(12px, 0.94vw, 17px)/1.7 var(--mono);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: none;
-  padding: 20px 0;
-  border: 0;
-  border-block: var(--line);
-  margin: 22px 0;
+  color: var(--paper);
+  background: #111312;
+  font: 12px/1.6 var(--mono);
+  margin: 16px 0;
+  max-height: 280px;
 }
 .receipt h3:last-of-type {
-  margin: 48px 0 18px;
+  margin: 28px 0 16px;
 }
 .revert {
-  padding: 15px 0;
-  border-top: var(--line);
+  padding: 14px;
+  background: #1417140a;
+  border-radius: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
 }
 .revert span:last-child {
   font: 13px var(--mono);
@@ -439,7 +469,7 @@
     top: calc(var(--nav) + 4svh);
   }
   .opening h1 {
-    font-size: 12svh;
+    font-size: 9svh;
   }
   .opening p {
     margin-top: 2svh;
@@ -462,7 +492,7 @@
     max-width: 42ch;
   }
   .opening h1 {
-    font-size: min(8.25vw, 12svh);
+    font-size: min(6vw, 9svh);
   }
   .opening {
     top: calc(var(--nav) + 5svh);
@@ -508,10 +538,10 @@
     top: calc(var(--nav) + 6.5svh);
   }
   .opening h1 {
-    font-size: min(13.5vw, 10svh);
+    font-size: min(9.2vw, 8svh);
   }
   .opening p {
-    font-size: clamp(15px, 4.3vw, 19px);
+    font-size: clamp(15px, 4.1vw, 19px);
     max-width: 37ch;
     margin-top: 2.5svh;
   }
@@ -545,6 +575,7 @@
     font-size: min(10.3vw, 7.2svh);
   }
   .crossing p {
+    max-width: none;
     text-align: left;
     margin-top: 2.6svh;
     font-size: 14px;
@@ -595,9 +626,7 @@
   #evidence td:nth-child(3):after {
     content: " bps";
   }
-  #evidence td:last-child:before {
-    content: "−";
-  }
+
   #evidence th {
     font-size: 12px;
   }

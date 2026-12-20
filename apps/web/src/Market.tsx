@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { config, counterfactual } from "@crossflow/protocol";
+import { config, counterfactual, decimal } from "@crossflow/protocol";
 import {
   Badge,
   Details,
@@ -38,8 +38,8 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
             <div>
               <h2>Mainnet quotes</h2>
               <p>
-                Five venues, six tickets. The best quote for 50,000 EURC fell
-                11.95% below the Reflector reference.
+                We compared five venues across six orders. The best quote for
+                50,000 EURC fell 11.95% below the Reflector reference.
               </p>
             </div>
             <div className="stamp">
@@ -68,7 +68,7 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
               <span>Mainnet DEX · {stamp}</span>
             </div>
             <div>
-              <label>User execution gas</label>
+              <label>User wallet gas</label>
               <strong className="gain">
                 0.0000000 <small>XLM</small>
               </strong>
@@ -78,7 +78,14 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
         </>
       )}
       {embedded ? (
-        <h2>Clearing simulator</h2>
+        <>
+          <h2>Estimate direct-match savings</h2>
+          <p>
+            Adjust how much of an order clears directly between two treasuries
+            versus routing the remainder through the best live venue in the
+            snapshot.
+          </p>
+        </>
       ) : (
         <Heading title="Clearing simulator" tag="Simulated">
           <a href="#settle">Inspect settlement ↗</a>
@@ -121,6 +128,9 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
               min="0"
               max="100"
               id="flow"
+              style={{
+                background: `linear-gradient(to right, var(--green) ${percent}%, #14171420 ${percent}%)`,
+              }}
               value={percent}
               onChange={(e) => set(+e.target.value)}
             />
@@ -134,15 +144,27 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
             <Billets assets={[row.from.slice(0, 4), to]} percent={percent} />
           )}
           <aside aria-live="polite">
-            <label>Counterfactual savings</label>
-            <div className={result.savings < 0n ? "loss" : "gain"}>
-              <strong>
-                {result.savings > 0n ? "+" : ""}
-                {fmt(Number(result.savings) / 1e7, 2)}
-              </strong>{" "}
-              <span className="mono">{to}</span>
+            <div
+              className={"savings " + (result.savings < 0n ? "loss" : "gain")}
+            >
+              <span>
+                {result.savings > 0n
+                  ? "You keep"
+                  : result.savings < 0n
+                    ? "You lose"
+                    : "No change"}
+              </span>
+              <div>
+                <strong>
+                  {result.savings > 0n ? "+" : ""}
+                  {fmt(Number(result.savings) / 1e7, 2)}
+                </strong>{" "}
+                {to}
+              </div>
+              compared to {venues[winner.venue]} on a{" "}
+              {fmt(Number(decimal(row.input)), 0)} {row.from.slice(0, 4)}{" "}
+              ticket.
             </div>
-            <p>vs. {venues[winner.venue]} at the full ticket size</p>
             <dl>
               <dt>Best quote</dt>
               <dd>{money(winner.out)}</dd>
@@ -152,8 +174,8 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
               <dd>{money(result.savings)}</dd>
             </dl>
             <p>
-              Matched flow clears at the reference in this model. Parties set
-              the actual rate.
+              This estimate uses the read-only Reflector rate for matched flow.
+              The treasuries agree on the actual rate.
             </p>
           </aside>
         </div>
@@ -166,7 +188,7 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
               Reflector · {fmt(rate, 5)} USDC/EURC · {stamp}
             </span>
           </Heading>
-          <div className="overflow-x-auto" tabIndex={0}>
+          <div className="ledger overflow-x-auto" tabIndex={0}>
             <table className="min-w-[680px]">
               <thead>
                 <tr>
@@ -230,7 +252,7 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
             authority or custody in settlement.
           </p>
         </Details>
-        <Details label="Scope & kill criteria">
+        <Details label="When direct matching helps">
           <p>
             One snapshot cannot establish durable savings. If opposing demand is
             absent, the matched share is zero. If executable routes beat the

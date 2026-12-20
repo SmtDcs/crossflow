@@ -15,7 +15,7 @@ export default function Desk() {
     [wallet, setWallet] = useState(""),
     [open, toggle] = useState(false),
     [pending, wait] = useState(false),
-    [status, setStatus] = useState("Offline");
+    [status, setStatus] = useState("Relayer offline");
   const [protocol, setProtocol] = useState(30);
   const current = Math.max(0, hashes.indexOf(route.split("/")[0]));
   useEffect(() => {
@@ -42,13 +42,13 @@ export default function Desk() {
           info.passphrase !== config.passphrase
         ) {
           report("Wrong coordinator network or contract.");
-          setStatus("Offline");
+          setStatus("Relayer offline");
           return;
         }
         setProtocol(info.protocol);
         setStatus(info.relayer ? "Relayer online" : "Read-only");
       } catch {
-        setStatus("Offline");
+        setStatus("Relayer offline");
       }
     }
     void ping();
@@ -77,10 +77,15 @@ export default function Desk() {
       wait(false);
     }
   }
+  const mode = (
+    <span className="mode" data-connected={!!wallet}>
+      {wallet ? "Wallet connected" : "Demo preview"}
+    </span>
+  );
   return (
     <div className="desk">
       <header>
-        <div className="dark-panel">
+        <div className="masthead">
           <div className="mast wrap">
             <a className="logo" href="/">
               <Mark />
@@ -90,7 +95,6 @@ export default function Desk() {
               ← Overview
             </a>
             <div className="networks">
-              <span>Mainnet · Read-only</span>
               <span>Testnet · Protocol {protocol}</span>
               <Copy value={config.contract} label="Contract">
                 Contract {config.contract.slice(0, 4)}…
@@ -98,11 +102,12 @@ export default function Desk() {
               </Copy>
               <span
                 className="coordinator"
-                data-online={status !== "Offline"}
+                data-online={status !== "Relayer offline"}
                 role="status"
               >
-                Coordinator · {status}
+                {status}
               </span>
+              {mode}
             </div>
             <div
               className="wallet"
@@ -184,9 +189,7 @@ export default function Desk() {
               style={{ transform: `translateX(${current * 100}%)` }}
             />
           </div>
-          <span className="mode" data-connected={!!wallet}>
-            {wallet ? "Wallet connected" : "Judge mode"}
-          </span>
+          {mode}
         </nav>
       </header>
       {error && (

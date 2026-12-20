@@ -19,15 +19,21 @@ import {
   type Report,
 } from "./shared";
 import { api } from "./api";
-import { Billets } from "./ClearingFlowDiagram";
 import trees from "./data/trees.json";
 type Link = { id: string; token: string };
 type Checks = Awaited<ReturnType<typeof preflight>>;
+function amount(value: string | bigint) {
+  return decimal(value).replace(/(\.\d{2}\d*?)0+$/, "$1");
+}
+function displayRate(num: bigint, den: bigint) {
+  const rate = Number(num) / Number(den);
+  return rate < 0.0001 ? rate.toPrecision(4) : rate.toFixed(4);
+}
 const demo = {
   a: receipt.owner_a,
   b: receipt.owner_b,
-  usdc: decimal(receipt.usdc_sold),
-  eurc: decimal(receipt.eurc_sold),
+  usdc: amount(receipt.usdc_sold),
+  eurc: amount(receipt.eurc_sold),
 };
 const sides = ["a", "b"] as const;
 function fromHash() {
@@ -52,9 +58,10 @@ export default function Settle({
   const [match, setMatch] = useState<Proposal>(),
     [busy, setBusy] = useState(""),
     [copied, copy] = useState("");
+  const [expanded, expand] = useState({ a: false, b: false });
   const active = !!match || !!link;
   useEffect(() => {
-    if (!link || status === "Offline") return;
+    if (!link || status === "Relayer offline") return;
     let stopped = false;
     const poll = async () => {
       try {
@@ -62,7 +69,7 @@ export default function Settle({
         if (stopped) return;
         const { a, b, usdc, eurc } = p.terms;
         setMatch(p);
-        edit({ a, b, usdc: decimal(usdc), eurc: decimal(eurc) });
+        edit({ a, b, usdc: amount(usdc), eurc: amount(eurc) });
         if (p.hash) clearInterval(timer);
       } catch (e) {
         if (!stopped) {
@@ -146,76 +153,58 @@ export default function Settle({
     setMatch({ ...match, ...view });
   }
   return (
-    <>
+    <div className="settlement">
       <div className="desk-title">
         <h1>Clearing desk</h1>
-        <Badge>{active ? "Simulated" : "Testnet draft"}</Badge>
+        <Badge>
+          {match ? "Active match" : link ? "Match link" : "Testnet draft"}
+        </Badge>
         <button disabled={active || !!busy} onClick={() => update(demo)}>
-          Use demo addresses
+          Load demo treasuries
         </button>
       </div>
       <section className="terms dark-panel" aria-label="Two-party settlement">
-        <div>
-          <span className="eyebrow">Two-party settlement</span>
-          <h2>
-            EURC <span>↔</span> USDC
-          </h2>
-          <div className="ratio">
-            N/D {price ? price.num + " / " + price.den : "—"}
-          </div>
+        <div className="rate-row">
+          <span className="ratio">
+            {price ? (
+              <>
+                1 EURC = {displayRate(price.num, price.den)} USDC
+                <span>
+                  {" "}
+                  · signed as {price.num.toString()}/{price.den.toString()}
+                </span>
+              </>
+            ) : (
+              "Enter two valid amounts"
+            )}
+          </span>
+          <span>0 bps fee</span>
         </div>
-        <Billets assets={["EURC", "USDC"]} percent={price ? 100 : 0} compact />
-        <div className="readings">
-          <div>
-            <span>A net</span>
-            {price ? decimal(price.netA) : "—"} EURC
-          </div>
-          <div>
-            <span>B net</span>
-            {price ? decimal(price.netB) : "—"} USDC
-          </div>
-          <div className="window">
-            0 bps protocol fee ·{" "}
-            {match ? "Deadline " + match.terms.deadline : "120 ledgers"}
-          </div>
-        </div>
-      </section>
-      <div className="tickets">
         {sides.map((s) => {
           const a = s === "a",
             asset = a ? "usdc" : "eurc",
             buy = a ? "EURC" : "USDC",
             result = checks[s],
-            net = price ? decimal(a ? price.netA : price.netB) : "—";
+            net = price ? amount(a ? price.netA : price.netB) : "—";
           return (
-            <section key={s}>
-              <div className="flex items-center justify-between">
-                <h3>Treasury {s.toUpperCase()}</h3>
-                <code>
-                  {asset.toUpperCase()} → {buy}
-                </code>
+            <section className="leg" key={s}>
+              {!a && (
+                <div className="connector" aria-hidden="true">
+                  <span>↔</span>
+                </div>
+              )}
+              <div className="leg-head">
+                <label htmlFor={asset}>
+                  Treasury {s.toUpperCase()} sends
+                  <span className="sr-only">
+                    {" "}
+                    · Sell amount in {asset.toUpperCase()}
+                  </span>
+                </label>
+                <span>
+                  Receives {net} {buy}
+                </span>
               </div>
-              <div className="field-head">
-                <label htmlFor={s}>Testnet G-address</label>
-                <Copy
-                  value={order[s]}
-                  label={"Treasury " + s.toUpperCase() + " address"}
-                />
-              </div>
-              <textarea
-                id={s}
-                rows={2}
-                spellCheck={false}
-                value={order[s]}
-                disabled={active || !!busy}
-                onChange={(e) =>
-                  update({ ...order, [s]: e.target.value.trim() })
-                }
-              />
-              <label htmlFor={asset}>
-                Sell amount
-                <span className="sr-only"> in {asset.toUpperCase()}</span>
-              </label>
               <div className="amount">
                 <input
                   id={asset}
@@ -228,14 +217,15 @@ export default function Settle({
                 />
                 <span>{asset.toUpperCase()}</span>
               </div>
-              <dl>
-                <dt>Minimum output</dt>
-                <dd>
-                  {net} {buy}
-                </dd>
-              </dl>
               <div className="actions preflight">
-                <span className="eyebrow">Horizon preflight</span>
+                <Copy
+                  value={order[s]}
+                  label={"Treasury " + s.toUpperCase() + " address"}
+                >
+                  {order[s].length > 12
+                    ? order[s].slice(0, 4) + "…" + order[s].slice(-4)
+                    : order[s] || "No address"}
+                </Copy>
                 <button
                   disabled={!!busy}
                   onClick={() => run(s, () => check(s))}
@@ -250,6 +240,38 @@ export default function Settle({
                     Use wallet
                   </button>
                 )}
+                <button
+                  aria-expanded={expanded[s]}
+                  aria-controls={"address-" + s}
+                  onClick={() => expand({ ...expanded, [s]: !expanded[s] })}
+                >
+                  {expanded[s]
+                    ? "Hide address"
+                    : active
+                      ? "View address"
+                      : "Edit address"}
+                </button>
+              </div>
+              <div className="address" id={"address-" + s} inert={!expanded[s]}>
+                <div>
+                  <label htmlFor={s}>
+                    Testnet G-address
+                    <span className="sr-only">
+                      {" "}
+                      for Treasury {s.toUpperCase()}
+                    </span>
+                  </label>
+                  <textarea
+                    id={s}
+                    rows={2}
+                    spellCheck={false}
+                    value={order[s]}
+                    disabled={active || !!busy}
+                    onChange={(e) =>
+                      update({ ...order, [s]: e.target.value.trim() })
+                    }
+                  />
+                </div>
               </div>
               {result && (
                 <div className="check enter" role="status">
@@ -302,24 +324,45 @@ export default function Settle({
             </section>
           );
         })}
-      </div>
-      <div className="actions submit-row">
-        <p>
-          Each owner signs the full exchange and one debit. Demo accounts are
-          read-only.
-        </p>
-        <Badge>{status === "Offline" ? "Unavailable" : status}</Badge>
+        <div className="summary">
+          <dl>
+            <dt>Protocol fee</dt>
+            <dd>0 bps</dd>
+            <dt>{match ? "Deadline" : "Settlement window"}</dt>
+            <dd>{match ? "Ledger " + match.terms.deadline : "120 ledgers"}</dd>
+            <dt>User wallet gas</dt>
+            <dd>{userGas} XLM</dd>
+          </dl>
+          <p>
+            Both treasuries sign the exact exchange rate and their own transfer.
+            Demo accounts are read-only.
+          </p>
+        </div>
         {!active && (
           <button
-            disabled={!!busy || status === "Offline" || !price}
+            disabled={!!busy || status === "Relayer offline" || !price}
             className="primary"
             onClick={() => run("create", create)}
           >
-            {busy === "create" ? "Simulating…" : "Create Testnet match"}
+            {busy === "create" ? (
+              "Simulating…"
+            ) : (
+              <>
+                Create Testnet match
+                {price && (
+                  <span>
+                    {" "}
+                    <span className="separator">· </span>
+                    {order.usdc} USDC ↔ {order.eurc} EURC
+                  </span>
+                )}
+              </>
+            )}
           </button>
         )}
         {active && (
           <button
+            className="primary"
             disabled={!!busy}
             onClick={() => {
               select(null);
@@ -333,18 +376,18 @@ export default function Settle({
             Reset ticket
           </button>
         )}
-      </div>
+      </section>
       {status === "Read-only" && (
         <p>
           The coordinator can simulate matches and verify authorizations.
           Relayer submission is disabled.
         </p>
       )}
-      {status === "Offline" && (
+      {status === "Relayer offline" && (
         <p>
-          Coordinator offline. Run <code>pnpm dev</code> locally for live
-          two-wallet SEP-43 signing and Relayer submission; Horizon preflight
-          checks and the verified settlement below work independently.
+          The local relayer is offline. Live Horizon preflight checks, Mainnet
+          quotes, and verified Testnet receipts still work independently. Run{" "}
+          <code>pnpm dev</code> locally to create and sign new Testnet matches.
         </p>
       )}
       {match && (
@@ -393,7 +436,7 @@ export default function Settle({
           <div className="actions">
             <button
               disabled={
-                status === "Offline" ||
+                status === "Relayer offline" ||
                 !!busy ||
                 !match.side ||
                 wallet !== order[match.side] ||
@@ -422,31 +465,27 @@ export default function Settle({
         </section>
       )}
       <Walkthrough />
-    </>
+    </div>
   );
 }
 function Walkthrough() {
   const [i, step] = useState(0);
   return (
-    <section className="inspector dark-panel">
+    <section className="inspector paper">
       <div className="heading">
-        <h2>Ledger {proof.ledger}</h2>
-        <Badge>Verified Testnet</Badge>
+        <h2>Verified Testnet · Ledger {proof.ledger}</h2>
         <a className="extra" href="#receipts">
           Clearing statement ↗
         </a>
       </div>
       <div className="choices steps">
-        {[
-          "01  Treasury A",
-          "02  Treasury B",
-          "03  Relayer",
-          "04  XLM proof",
-        ].map((s, j) => (
-          <button key={s} aria-pressed={i === j} onClick={() => step(j)}>
-            {s}
-          </button>
-        ))}
+        {["Treasury A", "Treasury B", "Relayer", "Zero-XLM proof"].map(
+          (s, j) => (
+            <button key={s} aria-pressed={i === j} onClick={() => step(j)}>
+              {s}
+            </button>
+          ),
+        )}
       </div>
       <div className="inspect-body enter" key={i}>
         {i < 2 ? (
@@ -454,8 +493,9 @@ function Walkthrough() {
             <div>
               <h3>V2 authorization · {i ? "B" : "A"}</h3>
               <p>
-                The owner signed settle and one nested transfer. This tree was
-                decoded from the confirmed envelope.
+                Treasury {i ? "B" : "A"} approved settlement and one transfer of{" "}
+                {i ? "10.00 EURC" : "10.65 USDC"}. The confirmed transaction
+                contains this authorization tree.
               </p>
               <code>
                 {trees[i].root.function}
@@ -467,25 +507,32 @@ function Walkthrough() {
           </>
         ) : i === 2 ? (
           <>
-            <h3>Relayer-source submission</h3>
-            <p>
-              After enforcing simulation, the relayer signed the transaction and
-              paid {decimal(proof.fee)} XLM.
-            </p>
-            <code>{proof.before[2].owner}</code>
-            <p>
-              Sequence · {proof.before[2].sequence} → {proof.after[2].sequence}
-            </p>
+            <h3>Relayer submission</h3>
+            <dl>
+              <dt>Fee paid</dt>
+              <dd>{decimal(proof.fee)} XLM</dd>
+              <dt>Source account</dt>
+              <dd>{proof.before[2].owner}</dd>
+              <dt>Sequence</dt>
+              <dd>
+                {proof.before[2].sequence} → {proof.after[2].sequence}
+              </dd>
+            </dl>
           </>
         ) : (
           <>
-            <h3>User gas · {userGas} XLM</h3>
+            <h3>User wallet gas · {userGas} XLM</h3>
             {proof.before.slice(0, 2).map((b, j) => (
-              <p key={j}>
-                {j ? "B" : "A"} · {b.balances.XLM} →{" "}
-                {proof.after[j].balances.XLM} XLM · sequence {b.sequence} →{" "}
-                {proof.after[j].sequence}
-              </p>
+              <dl key={j}>
+                <dt>Treasury {j ? "B" : "A"}</dt>
+                <dd>
+                  {b.balances.XLM} → {proof.after[j].balances.XLM} XLM
+                </dd>
+                <dt>Sequence</dt>
+                <dd>
+                  {b.sequence} → {proof.after[j].sequence}
+                </dd>
+              </dl>
             ))}
             <a href="#receipts">Inspect the receipt ↗</a>
           </>
