@@ -3,6 +3,10 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm --filter @crossflow/web build",
   "outputDirectory": "apps/web/dist",
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/app", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

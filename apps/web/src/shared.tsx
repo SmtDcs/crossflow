@@ -67,7 +67,7 @@ export function Details({
   );
 }
 export function Json({ data }: { data: unknown }) {
-  return <pre>{JSON.stringify(data, null, 2)}</pre>;
+  return <pre tabIndex={0}>{JSON.stringify(data, null, 2)}</pre>;
 }
 export function Mark() {
   return (

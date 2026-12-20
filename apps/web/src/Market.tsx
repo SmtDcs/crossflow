@@ -21,7 +21,7 @@ function legs(q: Row["quotes"][number]) {
   if (q.legs) return q.legs.map((l) => l.path.length - 1).join(" + ");
   return String((q.path?.length ?? 0) + 1);
 }
-export default function Market() {
+export default function Market({ embedded = false }: { embedded?: boolean }) {
   const [direction, setDirection] = useState(0),
     [size, setSize] = useState(2),
     [percent, set] = useState(100);
@@ -32,52 +32,56 @@ export default function Market() {
   const rate = Number(reference.price) / 10 ** reference.precision;
   return (
     <>
-      <section className="hero">
-        <div>
-          <h1>
-            The cost of <i>one-way flow.</i>
-          </h1>
-          <p>
-            The best quote for 50,000 EURC fell 11.95% below reference.
-            CrossFlow settled 10.65 USDC against 10.00 EURC atomically on
-            Stellar Testnet with 0.0000000 XLM in user gas.
-          </p>
-        </div>
-        <div className="stamp">
-          <Badge>Recorded Mainnet</Badge>
-          <span>20 DEC 2026 · 17:33 UTC</span>
-        </div>
-      </section>
-      <section className="metrics">
-        {[
-          [5, "50K EURC → USDC"],
-          [2, "50K USDC → EURC"],
-        ].map(([idx, label]) => (
-          <div key={idx}>
-            <label>{label}</label>
-            <strong className="loss">
-              {fmt(best(market.rows[+idx]).costBps)} <small>bps</small>
-            </strong>
-            <span>Best-venue loss</span>
-          </div>
-        ))}
-        <div>
-          <label>Reflector reference</label>
-          <strong className="ref">
-            {fmt(rate, 5)} <small>USDC/EURC</small>
-          </strong>
-          <span>Mainnet DEX · {stamp}</span>
-        </div>
-        <div>
-          <label>User execution gas</label>
-          <strong className="gain">
-            0.0000000 <small>XLM</small>
-          </strong>
-          <span>Verified Testnet · {proof.ledger}</span>
-        </div>
-      </section>
+      {!embedded && (
+        <>
+          <section className="hero">
+            <div>
+              <h2>
+                The cost of <i>one-way flow.</i>
+              </h2>
+              <p>
+                The best quote for 50,000 EURC fell 11.95% below reference.
+                CrossFlow settled 10.65 USDC against 10.00 EURC atomically on
+                Stellar Testnet with 0.0000000 XLM in user gas.
+              </p>
+            </div>
+            <div className="stamp">
+              <Badge>Recorded Mainnet</Badge>
+              <span>20 DEC 2026 · 17:33 UTC</span>
+            </div>
+          </section>
+          <section className="metrics">
+            {[
+              [5, "50K EURC → USDC"],
+              [2, "50K USDC → EURC"],
+            ].map(([idx, label]) => (
+              <div key={idx}>
+                <label>{label}</label>
+                <strong className="loss">
+                  {fmt(best(market.rows[+idx]).costBps)} <small>bps</small>
+                </strong>
+                <span>Best-venue loss</span>
+              </div>
+            ))}
+            <div>
+              <label>Reflector reference</label>
+              <strong className="ref">
+                {fmt(rate, 5)} <small>USDC/EURC</small>
+              </strong>
+              <span>Mainnet DEX · {stamp}</span>
+            </div>
+            <div>
+              <label>User execution gas</label>
+              <strong className="gain">
+                0.0000000 <small>XLM</small>
+              </strong>
+              <span>Verified Testnet · {proof.ledger}</span>
+            </div>
+          </section>
+        </>
+      )}
       <Heading title="Clearing simulator" tag="Simulated">
-        <a href="#settle">Inspect settlement ↗</a>
+        <a href={embedded ? "/app#settle" : "#settle"}>Inspect settlement ↗</a>
       </Heading>
       <section className="model">
         <div className="controls">
@@ -150,9 +154,11 @@ export default function Market() {
         </div>
       </section>
       <Heading title="Venue comparison" tag="Recorded Mainnet">
-        <span className="mono">REF · {stamp}</span>
+        <span className="mono">
+          Reflector · {fmt(rate, 5)} USDC/EURC · {stamp}
+        </span>
       </Heading>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="min-w-[680px]">
           <thead>
             <tr>

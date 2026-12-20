@@ -1,9 +1,9 @@
 @import "tailwindcss";
 :root {
-  --paper: #faf9f6;
+  --paper: #fbfaf7;
   --stone: #f2efe9;
   --green: #0f5e4d;
-  --red: #c83e2b;
+  --red: #b93620;
   --blue: #244c7a;
   --ink: #14171a;
   --sub: #4a5158;
@@ -832,5 +832,162 @@ textarea {
   }
   .metrics small {
     display: block;
+  }
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+:root {
+  --expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --green: #00634e;
+}
+.logo {
+  font:
+    700 26px/1 "DM Sans",
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+.logo svg {
+  width: 34px;
+}
+.eyebrow {
+  font: 500 11px/1.6 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.overview {
+  font-size: 14px;
+}
+.desk-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 48px 0 26px;
+  border-bottom: var(--line);
+}
+.desk-title span {
+  color: var(--sub);
+}
+.desk .logo {
+  margin-right: 0;
+}
+.desk .overview {
+  margin-right: auto;
+}
+.desk nav a {
+  padding: 18px 0;
+}
+.desk nav a[aria-current] {
+  font-weight: 750;
+}
+.desk .hero {
+  padding-top: 28px;
+}
+.heading {
+  margin-top: 48px;
+}
+.tickets section,
+.paper {
+  padding: clamp(20px, 3vw, 48px);
+}
+.tickets section,
+.paper,
+.model {
+  background: #fffefa;
+}
+.tickets h3 {
+  font-size: clamp(28px, 2.7vw, 42px);
+}
+.tickets label {
+  margin-top: 25px;
+}
+.tickets dl {
+  margin-top: 22px;
+  padding-block: 20px;
+}
+.tickets input:not([type="range"]),
+textarea {
+  background: var(--paper);
+  padding: 12px;
+}
+.controls {
+  padding-block: 22px;
+}
+textarea {
+  min-height: 5.2em;
+}
+.menu {
+  box-shadow: 0 12px 32px #11141712;
+}
+@media (max-width: 920px) {
+  .desk .overview {
+    order: 4;
+  }
+  .desk .logo {
+    margin-right: auto;
+  }
+  .desk .networks {
+    width: auto;
+    flex: 1 1 55%;
+    justify-content: start;
+  }
+  .desk-title {
+    padding: 30px 0 18px;
+  }
+}
+@media (max-width: 660px) {
+  .logo {
+    font-size: 22px;
+  }
+  .logo svg {
+    width: 27px;
+  }
+  .desk .overview {
+    font-size: 12px;
+  }
+  .desk .networks {
+    font-size: 10px;
+  }
+  .desk nav a {
+    font-size: 14px;
+  }
+  .desk-title h1 {
+    font-size: 46px;
+  }
+  .heading {
+    margin-top: 32px;
+  }
+  .tickets section,
+  .paper {
+    padding: 16px;
+  }
+  .matrix {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 13px;
+  }
+  .matrix :is(th, td) {
+    padding: 12px 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

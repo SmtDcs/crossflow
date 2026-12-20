@@ -6,7 +6,6 @@ import {
   Json,
   proof,
   receipt,
-  short,
   txLink,
   Badge,
   type Report,
@@ -64,7 +63,7 @@ export function Receipts({ report }: { report: Report }) {
           shown in Market Evidence. Reflector quoted 1.06502 USDC per EURC. The
           signed rate was 213 / 200 (1.065).
         </p>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="min-w-[680px]">
             <thead>
               <tr>
@@ -157,7 +156,7 @@ export function Receipts({ report }: { report: Report }) {
     </>
   );
 }
-export function Security() {
+export function Security({ embedded = false }: { embedded?: boolean }) {
   return (
     <>
       <Heading title="Confirmed on-chain reverts" tag="Verified Testnet" />
@@ -174,7 +173,10 @@ export function Security() {
             </p>
             <code>{p.simulationError}</code>
             <p>
-              Ledger {p.ledger} · <a href={txLink(p.hash)}>{short(p.hash)} ↗</a>
+              Ledger {p.ledger} ·{" "}
+              <a href={txLink(p.hash)}>
+                {p.hash.slice(0, 8)}…{p.hash.slice(-6)} ↗
+              </a>
             </p>
             <Details label="Failed transaction & diagnostics">
               <Json data={p} />
@@ -183,7 +185,7 @@ export function Security() {
         ))}
       </div>
       <Heading title="Relayer authority" tag="Verified Testnet" />
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="matrix min-w-[560px]">
           <thead>
             <tr>
@@ -223,7 +225,15 @@ export function Security() {
         The desk checks the Circle issuer, full authorization, selling
         liabilities and remaining buy limit. CAP-0073 cannot create a sponsored
         trustline during settlement. Establish trustlines separately before
-        signing. <a href="#settle">Run live checks ↗</a>
+        signing.{" "}
+        <a href={embedded ? "/app#settle" : "#settle"}>Run live checks ↗</a>
+      </p>
+      <Heading title="Why no passive vault?" tag="Oracle policy" />
+      <p>
+        Reflector supplies a read-only comparison. A stale price could leave
+        passive liquidity providers selling at an outdated rate. CrossFlow V1
+        holds no deposits. Both owners sign the rate and the smallest amount
+        they will accept.
       </p>
       <Heading title="Contract invariants" tag="Local Rust suite" />
       <p>
