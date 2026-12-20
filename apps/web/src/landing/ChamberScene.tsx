@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { fmt, market, money, proof, receipt, txLink, venues } from "../shared";
-import type { createBillets } from "./billets";
+import type { createBillets, Pose } from "./billets";
 
 const row = market.rows[5];
 const best = row.quotes.reduce((a, b) => (a.costBps < b.costBps ? a : b));
@@ -38,17 +38,29 @@ export default function ChamberScene() {
       billets: ReturnType<typeof createBillets> | undefined;
     let active = true,
       frame = 0,
-      x = 0,
-      y = 0,
+      targetX = 0,
+      targetY = 0,
+      previousTime = 0,
+      previousY = scrollY,
+      velocity = 0,
+      flashAge = Infinity,
+      dirty = true,
       disposed = false;
     let width = 0,
       height = 0,
       travel = 0,
       nav = 0;
+    let pose: Pose | undefined;
+    const dynamics = {
+      time: 0,
+      tilt: 0,
+      pointerX: 0,
+      pointerY: 0,
+      lockFlash: 0,
+    };
     // The sticky frame occupies one viewport. Only the remaining distance
     // advances the timeline, including when scrolling backwards or by keyboard.
-    function draw() {
-      frame = 0;
+    function layout(): Pose | undefined {
       const still = motion.matches;
       const p = still ? 0 : Math.min(1, Math.max(0, scrollY / travel));
       const paper = still ? scrollY >= root.offsetHeight - nav : p >= 0.98;
@@ -93,16 +105,15 @@ export default function ChamberScene() {
         height * (mobile ? 0.75 : 1.48),
       );
       const size = (unit + (macro - unit) * (1 - pull)) * (1 + 0.055 * wipe);
-      const cx = width * 0.5 + x;
+      const cx = width * 0.5;
       const retreat = smooth(0.15, 0.255, p);
       const lift = smooth(0.69, 0.795, p);
       const cy =
         height *
-          (mobile
-            ? 0.635 + 0.172 * retreat - 0.27 * cross - 0.119 * lift
-            : 0.826 - 0.256 * pull - 0.02 * cross - 0.135 * lift) +
-        y;
-      const startX = width * (mobile ? 0.46 : 0.351) + x;
+        (mobile
+          ? 0.635 + 0.172 * retreat - 0.27 * cross - 0.119 * lift
+          : 0.826 - 0.256 * pull - 0.02 * cross - 0.135 * lift);
+      const startX = width * (mobile ? 0.46 : 0.351);
       const endX = cx - size * 0.5;
       const left = mobile
         ? startX + (cx - startX) * pull - size * 0.5 * cross
@@ -117,7 +128,14 @@ export default function ChamberScene() {
       stage.style.setProperty("--angle", -angle + "rad");
       stage.style.setProperty("--x", cx + "px");
       stage.style.setProperty("--y", cy + "px");
-      billets?.render({
+      const seamGlow = smooth(0.67, 0.75, p);
+      if (p >= 0.705 && pose && pose.p < 0.705) flashAge = 0;
+      if (p < 0.67) flashAge = Infinity;
+      stage.classList.toggle("locked", p >= 0.705);
+      stage.style.setProperty("--glow", String(seamGlow));
+      return {
+        ...dynamics,
+        seamGlow,
         width,
         height: height - nav,
         size,
@@ -128,9 +146,45 @@ export default function ChamberScene() {
         pull,
         cross,
         p,
-      });
+      };
+    }
+
+    function draw(now: number) {
+      frame = 0;
+      if (dirty) {
+        pose = layout();
+        dirty = false;
+      }
+      if (!pose || !billets || document.hidden) {
+        previousTime = 0;
+        velocity = 0;
+        return;
+      }
+      const dt = previousTime
+        ? Math.min(0.064, (now - previousTime) / 1000)
+        : 0;
+      const speed = dt ? (scrollY - previousY) / dt : 0;
+      previousY = scrollY;
+      previousTime = now;
+      // Two damped stages smooth wheel impulses, independently of refresh rate.
+      velocity +=
+        (Math.max(-1, Math.min(1, speed / 1600)) - velocity) *
+        (1 - Math.exp(-12 * dt));
+      dynamics.tilt +=
+        ((velocity * Math.PI) / 90 - dynamics.tilt) * (1 - Math.exp(-17 * dt));
+      const follow = 1 - Math.exp(-6 * dt);
+      dynamics.pointerX += (targetX - dynamics.pointerX) * follow;
+      dynamics.pointerY += (targetY - dynamics.pointerY) * follow;
+      dynamics.time += dt;
+      flashAge += dt;
+      const peak =
+        smooth(0.67, 0.72, pose.p) * (1 - smooth(0.72, 0.86, pose.p));
+      dynamics.lockFlash = peak * (1 - smooth(0.12, 0.85, flashAge));
+      billets.render(Object.assign(pose, dynamics));
+      frame = requestAnimationFrame(draw);
     }
     function schedule() {
+      dirty = true;
       if (!frame) frame = requestAnimationFrame(draw);
     }
     function resize() {
@@ -142,13 +196,11 @@ export default function ChamberScene() {
     }
     function pointer(e: PointerEvent) {
       if (e.pointerType !== "mouse" || motion.matches) return;
-      x = 6 * (e.clientX / width - 0.5);
-      y = 6 * (e.clientY / height - 0.5);
-      schedule();
+      targetX = (2 * e.clientX) / width - 1;
+      targetY = (2 * e.clientY) / height - 1;
     }
     function reset() {
-      x = y = 0;
-      schedule();
+      targetX = targetY = 0;
     }
     async function setup() {
       lenis?.destroy();
@@ -188,6 +240,7 @@ export default function ChamberScene() {
     observer.observe(root);
     const sizeObserver = new ResizeObserver(resize);
     sizeObserver.observe(pin);
+    document.addEventListener("visibilitychange", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     motion.addEventListener("change", setup);
     pin.addEventListener("pointermove", pointer);
@@ -199,6 +252,7 @@ export default function ChamberScene() {
       sizeObserver.disconnect();
       lenis?.destroy();
       billets?.dispose();
+      document.removeEventListener("visibilitychange", schedule);
       window.removeEventListener("scroll", schedule);
       motion.removeEventListener("change", setup);
       pin.removeEventListener("pointermove", pointer);
@@ -215,6 +269,12 @@ export default function ChamberScene() {
           <canvas />
           <svg viewBox="0 0 2 100" preserveAspectRatio="none">
             <path d="M1 0V100" pathLength="1" strokeDasharray="1" />
+            <path
+              className="pulse"
+              d="M1 0V100"
+              pathLength="1"
+              strokeDasharray=".13 1"
+            />
           </svg>
         </div>
         <div className="measure scene-copy">

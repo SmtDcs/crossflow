@@ -120,7 +120,27 @@
   stroke: var(--alloy);
   stroke-width: 1;
   stroke-dashoffset: calc(1 - var(--join));
-  filter: drop-shadow(0 0 4px var(--alloy));
+  opacity: var(--join);
+  filter: drop-shadow(0 0 3px var(--alloy))
+    drop-shadow(0 0 12px rgba(232, 213, 181, var(--glow, 0)));
+}
+.machining .pulse {
+  stroke: #fff9ec;
+  stroke-width: 2;
+  stroke-dashoffset: 0.14;
+}
+@keyframes weld {
+  from {
+    stroke-dashoffset: 0.14;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .machining.locked .pulse {
+    animation: weld 780ms cubic-bezier(0.25, 0.6, 0.38, 1) both;
+  }
 }
 .plate {
   position: absolute;
@@ -707,5 +727,39 @@
   }
   #evidence {
     margin-top: 0;
+  }
+}
+
+@media (hover: hover) {
+  #evidence tbody tr:hover {
+    background-color: rgba(173, 142, 92, 0.13);
+  }
+  .landing :where(nav, footer, #security, .settled) a:hover {
+    color: #77552c;
+    text-underline-offset: 0.3em;
+  }
+  .landing:not(.on-paper) nav a:hover,
+  .landing .settled a:hover {
+    color: var(--alloy);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing a {
+    transition:
+      color 0.22s,
+      background-color 0.22s,
+      text-underline-offset 0.22s;
+  }
+  #evidence tbody tr,
+  #simulator,
+  #security .receipt {
+    transition:
+      opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.22s;
+  }
+  .landing .awaiting:not(:focus-within) {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }

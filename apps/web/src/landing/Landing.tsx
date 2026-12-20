@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Mark,
   proof,
@@ -153,8 +153,26 @@ function Security() {
 }
 
 export default function Landing() {
+  const landing = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const items = landing.current!.querySelectorAll(
+      "#evidence tbody tr, #simulator, #security .receipt",
+    );
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.remove("awaiting");
+        observer.unobserve(entry.target);
+      }
+    });
+    items.forEach((item) => {
+      item.classList.add("awaiting");
+      observer.observe(item);
+    });
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="landing">
+    <div className="landing" ref={landing}>
       <LandingNav />
       <main>
         <ChamberScene />
