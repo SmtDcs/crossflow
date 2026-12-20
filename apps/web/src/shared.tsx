@@ -72,25 +72,13 @@ export function Json({ data }: { data: unknown }) {
 export function Mark() {
   return (
     <svg
-      width="38"
-      height="34"
-      viewBox="0 0 38 34"
+      width="34"
+      height="32"
+      viewBox="0 0 34 32"
+      fill="currentColor"
       aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3.4"
     >
-      {[0, 5, 10].map((y) => (
-        <g key={y}>
-          <path
-            d={`M1 ${3 + y}H8 Q13 ${3 + y} 18 ${11 + y} T30 ${21 + y} H37`}
-          />
-          <path
-            stroke="var(--green)"
-            d={`M1 ${31 - y}H8 Q13 ${31 - y} 18 ${23 - y} T30 ${13 - y} H37`}
-          />
-        </g>
-      ))}
+      <path d="M0 4h12l5 6-6 7L0 4Zm34 24H22l-5-6 6-7 11 13ZM0 28 21 4h13L13 28H0Z" />
     </svg>
   );
 }

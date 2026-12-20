@@ -36,9 +36,7 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
         <>
           <section className="hero">
             <div>
-              <h2>
-                The cost of <i>one-way flow.</i>
-              </h2>
+              <h2>Market evidence</h2>
               <p>
                 The best quote for 50,000 EURC fell 11.95% below reference.
                 CrossFlow settled 10.65 USDC against 10.00 EURC atomically on
@@ -80,9 +78,13 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
           </section>
         </>
       )}
-      <Heading title="Clearing simulator" tag="Simulated">
-        <a href={embedded ? "/app#settle" : "#settle"}>Inspect settlement ↗</a>
-      </Heading>
+      {embedded ? (
+        <h2>Clearing simulator</h2>
+      ) : (
+        <Heading title="Clearing simulator" tag="Simulated">
+          <a href="#settle">Inspect settlement ↗</a>
+        </Heading>
+      )}
       <section className="model">
         <div className="controls">
           <div className="group">
@@ -153,41 +155,46 @@ export default function Market({ embedded = false }: { embedded?: boolean }) {
           </aside>
         </div>
       </section>
-      <Heading title="Venue comparison" tag="Recorded Mainnet">
-        <span className="mono">
-          Reflector · {fmt(rate, 5)} USDC/EURC · {stamp}
-        </span>
-      </Heading>
-      <div className="overflow-x-auto" tabIndex={0}>
-        <table className="min-w-[680px]">
-          <thead>
-            <tr>
-              <th>Venue</th>
-              <th>Output · {to}</th>
-              <th>Spread · bps</th>
-              <th>Route legs</th>
-              <th>Latency</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...row.quotes]
-              .sort((a, b) => a.costBps - b.costBps)
-              .map((q) => (
-                <tr key={q.venue} className={winner === q ? "best" : ""}>
-                  <td>
-                    {venues[q.venue]} {winner === q && <b>BEST</b>}
-                  </td>
-                  <td>{money(q.out)}</td>
-                  <td className={q.costBps > 0 ? "loss" : "gain"}>
-                    {fmt(q.costBps, 2)}
-                  </td>
-                  <td>{legs(q)}</td>
-                  <td>{q.latencyMs} ms</td>
+      {!embedded && (
+        <>
+          {" "}
+          <Heading title="Venue comparison" tag="Recorded Mainnet">
+            <span className="mono">
+              Reflector · {fmt(rate, 5)} USDC/EURC · {stamp}
+            </span>
+          </Heading>
+          <div className="overflow-x-auto" tabIndex={0}>
+            <table className="min-w-[680px]">
+              <thead>
+                <tr>
+                  <th>Venue</th>
+                  <th>Output · {to}</th>
+                  <th>Spread · bps</th>
+                  <th>Route legs</th>
+                  <th>Latency</th>
                 </tr>
-              ))}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody>
+                {[...row.quotes]
+                  .sort((a, b) => a.costBps - b.costBps)
+                  .map((q) => (
+                    <tr key={q.venue} className={winner === q ? "best" : ""}>
+                      <td>
+                        {venues[q.venue]} {winner === q && <b>BEST</b>}
+                      </td>
+                      <td>{money(q.out)}</td>
+                      <td className={q.costBps > 0 ? "loss" : "gain"}>
+                        {fmt(q.costBps, 2)}
+                      </td>
+                      <td>{legs(q)}</td>
+                      <td>{q.latencyMs} ms</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}{" "}
       <div className="notes">
         <Details label="Methodology & snapshot">
           <p>

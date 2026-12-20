@@ -160,9 +160,7 @@ export default function Desk() {
       )}
       <main className="wrap">
         <div className="desk-title">
-          <h1>
-            Clearing <i>desk.</i>
-          </h1>
+          <h1>Clearing desk</h1>
           <span className="eyebrow">Coordinator · {status}</span>
         </div>
         {

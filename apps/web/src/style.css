@@ -1,14 +1,16 @@
 @import "tailwindcss";
 :root {
-  --paper: #fbfaf7;
-  --stone: #f2efe9;
+  --alloy: #d7c4a3;
+  --chamber: #0c0e0d;
+  --paper: #efece4;
+  --stone: color-mix(in srgb, var(--alloy) 18%, var(--paper));
   --green: #0f5e4d;
-  --red: #b93620;
-  --blue: #244c7a;
-  --ink: #14171a;
-  --sub: #4a5158;
-  --line: 1px solid rgba(20, 23, 26, 0.14);
-  --rule: 1px solid rgba(20, 23, 26, 0.3);
+  --red: #9c3b2e;
+  --blue: var(--ink);
+  --ink: #141714;
+  --sub: rgba(20, 23, 20, 0.73);
+  --line: 1px solid rgba(20, 23, 20, 0.16);
+  --rule: 1px solid rgba(20, 23, 20, 0.3);
   --serif: "Instrument Serif", "Times New Roman", serif;
   --mono: "JetBrains Mono", monospace;
   font:
@@ -208,8 +210,8 @@ nav a[aria-current]:after {
 .banner {
   position: sticky;
   top: 0;
-  background: #fcece9;
-  color: #972b1d;
+  background: var(--stone);
+  color: var(--red);
   z-index: 3;
   padding: 10px 0;
 }
@@ -231,9 +233,6 @@ h3 {
 h1 {
   font-size: clamp(50px, 5vw, 76px);
   letter-spacing: -0.035em;
-}
-i {
-  color: var(--green);
 }
 p {
   color: var(--sub);
@@ -281,16 +280,16 @@ th,
   margin: 0 6px 0 0;
 }
 .blue {
-  background: #eaf0f7;
+  background: var(--alloy);
   color: var(--blue);
 }
 .green,
 .best b {
-  background: #e6f2ee;
+  background: rgba(15, 94, 77, 0.08);
   color: var(--green);
 }
 .red {
-  background: #fcece9;
+  background: var(--stone);
   color: var(--red);
 }
 .neutral {
@@ -424,13 +423,8 @@ output {
 .svg-label {
   fill: var(--sub);
 }
-.stream {
-  transition:
-    opacity 0.32s,
-    stroke-width 0.32s;
-}
 aside {
-  background: #e6f2ee66;
+  background: var(--stone);
   border-left: var(--line);
   padding: 23px 7%;
   display: flex;
@@ -489,7 +483,7 @@ td:first-child {
   font: inherit;
 }
 .best {
-  background: #e6f2ee55;
+  background: var(--stone);
 }
 .best b {
   font-size: 10px;
@@ -850,7 +844,6 @@ textarea {
 }
 :root {
   --expo-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --green: #00634e;
 }
 .logo {
   font:
@@ -906,7 +899,7 @@ textarea {
 .tickets section,
 .paper,
 .model {
-  background: #fffefa;
+  background: var(--paper);
 }
 .tickets h3 {
   font-size: clamp(28px, 2.7vw, 42px);
@@ -930,7 +923,7 @@ textarea {
   min-height: 5.2em;
 }
 .menu {
-  box-shadow: 0 12px 32px #11141712;
+  box-shadow: 0 12px 32px #14171412;
 }
 @media (max-width: 920px) {
   .desk .overview {
