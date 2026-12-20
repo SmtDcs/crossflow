@@ -1,0 +1,46 @@
+{
+  "accounts": {
+    "sponsor": "GAEU6BENYFQ5PEIJXJWWO2WH5KKEV2BKIZCNBKN7UMDQZ5XJSNLGMJAG",
+    "relayer": "GB2NAUSJKI5WYHD3AHWQYQPJCY65TIS77LSGEVCGRTINQCDY4P6LDQGQ",
+    "a": "GBJBUN3S53UB2AIJO6DUZEOPWXHQPAG43SMBZGU4SBLCR7JUXBWP3RCG",
+    "b": "GBZS6WX3ZC3PD56TUNTHY6TE657ZOSNMT5HLDWR3SJKZHTAO54HY2CZD"
+  },
+  "hash": "88a46de875535e11539fa2969244a21d08cfdb1ffe45266d0b10951d37a9ff8c",
+  "ledger": 6352730,
+  "quotes": [
+    {
+      "destination": "GBJBUN3S53UB2AIJO6DUZEOPWXHQPAG43SMBZGU4SBLCR7JUXBWP3RCG",
+      "sendAmount": "10",
+      "destMin": "0.0000107",
+      "quote": {
+        "source_asset_type": "native",
+        "source_amount": "10.0000000",
+        "destination_asset_type": "credit_alphanum4",
+        "destination_asset_code": "USDC",
+        "destination_asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "destination_amount": "22.0040063",
+        "path": []
+      }
+    },
+    {
+      "destination": "GBZS6WX3ZC3PD56TUNTHY6TE657ZOSNMT5HLDWR3SJKZHTAO54HY2CZD",
+      "sendAmount": "100",
+      "destMin": "0.0000100",
+      "quote": {
+        "source_asset_type": "native",
+        "source_amount": "100.0000000",
+        "destination_asset_type": "credit_alphanum4",
+        "destination_asset_code": "EURC",
+        "destination_asset_issuer": "GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO",
+        "destination_amount": "0.0000124",
+        "path": [
+          {
+            "asset_type": "credit_alphanum4",
+            "asset_code": "USDC",
+            "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+          }
+        ]
+      }
+    }
+  ]
+}
