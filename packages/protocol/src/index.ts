@@ -217,3 +217,22 @@ export async function preflight(
   if (account.account_id !== address) throw Error("Horizon account mismatch.");
   return inspectAccount(account, sell, amount, minimum);
 }
+
+/** Dollars for one coin, with 7 decimals, such as "USDC 0.9997474 EURC 1.0668804 XLM ?". "?" means that nobody agrees on it. */
+export function marketRate(note: string) {
+  const words = note.split(" ");
+  const usd = (coin: string) => {
+    const text = words[words.indexOf(coin) + 1] ?? "";
+    return /^\d+\.\d{7}$/.test(text) ? BigInt(text.replace(".", "")) : 0n;
+  };
+  const [num, den] = [usd("EURC"), usd("USDC")];
+  return num && den ? { num, den } : null;
+}
+/** How far a signed rate is above the market, in hundredths of a percent. Below zero, the EURC side gets less than the market pays. */
+export function aboveMarket(
+  signed: { num: bigint; den: bigint },
+  market: { num: bigint; den: bigint },
+) {
+  const fair = signed.den * market.num;
+  return Number(((signed.num * market.den - fair) * 10_000n) / fair);
+}

@@ -831,6 +831,12 @@ button.copy {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+.live-rate {
+  margin: -10px 0 24px;
+  font-size: 13px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
 .rate-row > span,
 .amount span {
   padding: 7px 13px;
