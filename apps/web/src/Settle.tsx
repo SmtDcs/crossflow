@@ -19,6 +19,7 @@ import {
   type Report,
 } from "./shared";
 import { api } from "./api";
+import { LiveRate } from "./LiveRate";
 import trees from "./data/trees.json";
 type Link = { id: string; token: string };
 type Checks = Awaited<ReturnType<typeof preflight>>;
@@ -180,6 +181,7 @@ export default function Settle({
           </span>
           <span>0 bps fee</span>
         </div>
+        <LiveRate signed={price} />
         {sides.map((s) => {
           const a = s === "a",
             asset = a ? "usdc" : "eurc",
